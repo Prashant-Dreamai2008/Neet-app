@@ -10,7 +10,6 @@
         h2 { color: #1a73e8; text-align: center; margin-top: 0; }
         input, select, textarea, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
         button { background: #1a73e8; color: white; border: none; font-weight: bold; cursor: pointer; }
-        button:active { background: #1557b0; }
         #output { margin-top: 15px; padding: 15px; background: #e8f0fe; border-radius: 10px; white-space: pre-wrap; display: none; line-height: 1.5; }
     </style>
 </head>
@@ -19,11 +18,11 @@
     <h2>🩺 NEET & NCERT AI Tutor</h2>
     <input type="password" id="apiKey" placeholder="🔑 अपनी Gemini API Key यहाँ डालें">
     <select id="mode">
-        <option value="सवाल का आसान हल (Doubt Solver)">सवाल का आसान हल (Doubt Solver)</option>
-        <option value="NCERT से 5 प्रैक्टिस MCQ बनाएं">NCERT से 5 प्रैक्टिस MCQ बनाएं</option>
-        <option value="टॉपिक के शॉर्ट नोट्स बनाएं">टॉपिक के शॉर्ट नोट्स बनाएं</option>
+        <option value="सवाल का आसान हल">सवाल का आसान हल (Doubt Solver)</option>
+        <option value="NCERT से 5 प्रैक्टिस MCQ">NCERT से 5 प्रैक्टिस MCQ बनाएं</option>
+        <option value="शॉर्ट नोट्स">टॉपिक के शॉर्ट नोट्स बनाएं</option>
     </select>
-    <textarea id="question" rows="4" placeholder="अपना Physics, Chemistry या Biology का सवाल लिखें..."></textarea>
+    <textarea id="question" rows="4" placeholder="अपना सवाल लिखें..."></textarea>
     <button onclick="askAI()">जवाब पाएं 🚀</button>
     <div id="output"></div>
 </div>
@@ -35,24 +34,25 @@ async function askAI() {
     const q = document.getElementById('question').value.trim();
     const out = document.getElementById('output');
 
-    if (!key || !q) { alert("कृपया API Key और अपना सवाल दोनों लिखें!"); return; }
-    
+    if (!key || !q) { alert("कृपया API Key और सवाल दोनों लिखें!"); return; }
     out.style.display = "block";
-    out.innerText = "⏳ AI शिक्षक जवाब तैयार कर रहा है...";
+    out.innerText = "⏳ जवाब तैयार हो रहा है...";
 
     try {
-        const res = await fetch(`https://googleapis.com{key}`, {
+        const host = "https://googleapis.com";
+        const path = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+        const res = await fetch("https://" + host + path + key, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                contents: [{ parts: [{ text: `तुम एक अनुभवी NEET शिक्षक हो। मांग: ${mode}। सवाल/टॉपिक: ${q}। सरल हिंदी और ज़रूरी अंग्रेज़ी शब्दों में सटीक जवाब दो।` }] }]
+                contents: [{ parts: [{ text: `तुम अनुभवी NEET शिक्षक हो। मांग: ${mode}। सवाल: ${q}। सरल हिंदी में जवाब दो।` }] }]
             })
         });
         const data = await res.json();
         if (data.error) { out.innerText = "❌ गलती: " + data.error.message; }
         else { out.innerText = data.candidates[0].content.parts[0].text; }
     } catch (err) {
-        out.innerText = "❌ नेटवर्क या API की समस्या: " + err.message;
+        out.innerText = "❌ समस्या: " + err.message;
     }
 }
 </script>
