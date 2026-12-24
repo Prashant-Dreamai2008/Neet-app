@@ -3,90 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEET AI Tutor</title>
+    <title>NEET AI Tutor Pro</title>
     <style>
-        body { font-family: sans-serif; background: #f0f4f8; margin: 0; padding: 15px; }
-        .app-box { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        h2 { color: #1a73e8; text-align: center; margin-top: 0; }
-        input, select, textarea, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
-        button { background: #1a73e8; color: white; border: none; font-weight: bold; cursor: pointer; }
-        .mic-btn { background: #34a853; }
-        .speak-btn { background: #fbbc04; color: #000; display: none; }
-        #output { margin-top: 15px; padding: 15px; background: #e8f0fe; border-radius: 10px; white-space: pre-wrap; display: none; line-height: 1.5; }
+        body { font-family: 'Segoe UI', sans-serif; background: #e9eef6; margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 480px; background: #ffffff; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); overflow: hidden; display: flex; flex-direction: column; min-height: 90vh; }
+        .header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white; padding: 16px; text-align: center; }
+        .header h2 { margin: 0; font-size: 20px; }
+        .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+        
+        /* स्मार्ट वेलकम कार्ड */
+        .welcome-box { background: #f0f7ff; border-bottom: 1px solid #d2e3fc; padding: 12px 15px; font-size: 14px; }
+        .welcome-btns { display: flex; gap: 8px; margin-top: 8px; }
+        .small-btn { padding: 6px 12px; border-radius: 8px; border: none; font-size: 13px; cursor: pointer; font-weight: bold; }
+        .btn-yes { background: #1a73e8; color: white; }
+        .btn-no { background: #e0e0e0; color: #333; }
+
+        .controls { padding: 12px 15px; border-bottom: 1px solid #eee; background: #fafafa; }
+        input, select { width: 100%; padding: 10px; margin: 5px 0; border-radius: 10px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; }
+        
+        /* चैट बॉक्स (ChatGPT जैसा) */
+        .chat-area { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f8f9fa; }
+        .msg { max-width: 85%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 15px; white-space: pre-wrap; }
+        .user-msg { background: #1a73e8; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .ai-msg { background: #ffffff; color: #222; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border: 1px solid #eee; }
+
+        .input-bar { padding: 10px; background: white; border-top: 1px solid #ddd; display: flex; gap: 8px; }
+        .input-bar input { margin: 0; flex: 1; border-radius: 20px; padding: 10px 15px; }
+        .send-btn { background: #1a73e8; color: white; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 18px; cursor: pointer; font-weight: bold; }
     </style>
 </head>
 <body>
-<div class="app-box">
-    <h2>🩺 NEET & NCERT AI Tutor</h2>
-    <input type="password" id="apiKey" placeholder="🔑 अपनी Gemini API Key यहाँ डालें">
-    <select id="mode">
-        <option value="सवाल का आसान हल">सवाल का आसान हल (Doubt Solver)</option>
-        <option value="NCERT से 5 प्रैक्टिस MCQ">NCERT से 5 प्रैक्टिस MCQ बनाएं</option>
-        <option value="शॉर्ट नोट्स">टॉपिक के शॉर्ट नोट्स बनाएं</option>
-    </select>
-    <textarea id="question" rows="4" placeholder="अपना सवाल लिखें या नीचे माइक दबाकर बोलें..."></textarea>
-    
-    <!-- नया माइक बटन -->
-    <button type="button" class="mic-btn" onclick="startVoice()">🎤 बोलकर सवाल पूछें</button>
-    <button onclick="askAI()">जवाब पाएं 🚀</button>
-    
-    <div id="output"></div>
-    <!-- नया सुनने वाला बटन -->
-    <button type="button" id="speakBtn" class="speak-btn" onclick="speakAnswer()">🔊 जवाब सुनें</button>
+<div class="app-container">
+    <div class="header">
+        <h2>🩺 NEET & NCERT AI Tutor</h2>
+        <p id="activeUserTag">आपका पर्सनल AI शिक्षक</p>
+    </div>
+
+    <!-- स्मार्ट नाम पहचान बॉक्स -->
+    <div id="welcomeSection" class="welcome-box"></div>
+
+    <div class="controls">
+        <input type="password" id="apiKey" placeholder="🔑 अपनी Gemini API Key यहाँ डालें">
+        <select id="mode">
+            <option value="सवाल का आसान हल (Doubt Solver)">💡 सवाल का आसान हल (Doubt Solver)</option>
+            <option value="NCERT से 5 प्रैक्टिस MCQ">📝 NCERT से 5 प्रैक्टिस MCQ बनाएं</option>
+            <option value="टॉपिक के शॉर्ट नोट्स">📖 टॉपिक के शॉर्ट नोट्स बनाएं</option>
+        </select>
+    </div>
+
+    <!-- चैट स्क्रीन -->
+    <div class="chat-area" id="chatBox">
+        <div class="msg ai-msg">नमस्ते! मैं आपका NEET AI शिक्षक हूँ। ऊपर अपनी चाबी डालें और नीचे कोई भी सवाल पूछें।</div>
+    </div>
+
+    <!-- नीचे मैसेज भेजने की पट्टी -->
+    <div class="input-bar">
+        <input type="text" id="question" placeholder="अपना सवाल यहाँ लिखें...">
+        <button class="send-btn" onclick="askAI()">➤</button>
+    </div>
 </div>
 
 <script>
-// 1. बोलकर सवाल लिखने की शक्ति
-function startVoice() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) { alert("आपके ब्राउज़र में माइक सपोर्ट नहीं है।"); return; }
-    const rec = new SpeechRec();
-    rec.lang = "hi-IN";
-    rec.onstart = () => { document.getElementById('question').placeholder = "🎙️ बोलिए, मैं सुन रहा हूँ..."; };
-    rec.onresult = (e) => { document.getElementById('question').value = e.results[0][0].transcript; };
-    rec.start();
+let currentUser = localStorage.getItem("neet_user_name") || "";
+
+function setupWelcome() {
+    const box = document.getElementById("welcomeSection");
+    const tag = document.getElementById("activeUserTag");
+
+    if (!currentUser) {
+        box.innerHTML = `
+            <b>👋 स्वागत है! आपका शुभ नाम क्या है?</b>
+            <div class="welcome-btns">
+                <input type="text" id="newNameInput" placeholder="अपना नाम लिखें..." style="margin:0; padding:6px 10px;">
+                <button class="small-btn btn-yes" onclick="saveName()">सेव करें</button>
+            </div>`;
+    } else {
+        tag.innerText = "छात्र: " + currentUser;
+        box.innerHTML = `
+            <div>👋 नमस्ते <b>${currentUser}</b>! क्या आप ही पढ़ रहे हैं, या कोई और आपका फोन इस्तेमाल कर रहा है?</div>
+            <div class="welcome-btns">
+                <button class="small-btn btn-yes" onclick="confirmUser()">हाँ, मैं ${currentUser} हूँ</button>
+                <button class="small-btn btn-no" onclick="switchUser()">कोई और हूँ</button>
+            </div>`;
+    }
 }
 
-// 2. जवाब को बोलकर सुनाने की शक्ति
-function speakAnswer() {
-    window.speechSynthesis.cancel();
-    const text = document.getElementById('output').innerText;
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "hi-IN";
-    window.speechSynthesis.speak(speech);
+function saveName() {
+    const val = document.getElementById("newNameInput").value.trim();
+    if (!val) return;
+    currentUser = val;
+    localStorage.setItem("neet_user_name", val);
+    setupWelcome();
+    addMessage(`स्वागत है ${currentUser}! आज हम कौन सा टॉपिक पढ़ें?`, "ai-msg");
 }
 
-// 3. AI से जवाब लाना
+function confirmUser() {
+    document.getElementById("welcomeSection").style.display = "none";
+}
+
+function switchUser() {
+    localStorage.removeItem("neet_user_name");
+    currentUser = "";
+    setupWelcome();
+}
+
+function addMessage(text, className) {
+    const chat = document.getElementById("chatBox");
+    const div = document.createElement("div");
+    div.className = "msg " + className;
+    div.innerText = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+}
+
+setupWelcome();
+
 async function askAI() {
     const key = document.getElementById('apiKey').value.trim();
     const mode = document.getElementById('mode').value;
-    const q = document.getElementById('question').value.trim();
-    const out = document.getElementById('output');
-    const speakBtn = document.getElementById('speakBtn');
+    const qInput = document.getElementById('question');
+    const q = qInput.value.trim();
 
-    if (!key || !q) { alert("कृपया API Key और सवाल दोनों लिखें!"); return; }
-    out.style.display = "block";
-    speakBtn.style.display = "none";
-    out.innerText = "⏳ जवाब तैयार हो रहा है...";
+    if (!key || !q) { alert("कृपया API Key और अपना सवाल दोनों लिखें!"); return; }
+    
+    addMessage(q, "user-msg");
+    qInput.value = "";
+    const loadingMsg = addMessage("⏳ सोच रहा हूँ...", "ai-msg");
 
     try {
         const p = String.fromCharCode(104,116,116,112,115,58,47,47,103,101,110,101,114,97,116,105,118,101,108,97,110,103,117,97,103,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,118,49,98,101,116,97,47,109,111,100,101,108,115,47,103,101,109,105,110,105,45,51,46,53,45,102,108,97,115,104,45,108,105,116,101,58,103,101,110,101,114,97,116,101,67,111,110,116,101,110,116,63,107,101,121,61);
-        
+        const studentName = currentUser ? currentUser : "छात्र";
+
         const res = await fetch(p + key, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                contents: [{ parts: [{ text: `तुम अनुभवी NEET शिक्षक हो। मांग: ${mode}। सवाल: ${q}। सरल हिंदी में जवाब दो।` }] }]
+                contents: [{ parts: [{ text: `तुम अनुभवी NEET शिक्षक हो। छात्र का नाम ${studentName} है। मांग: ${mode}। सवाल: ${q}। नाम लेकर सरल हिंदी में जवाब दो।` }] }]
             })
         });
         const data = await res.json();
-        if (data.error) { out.innerText = "❌ गलती: " + data.error.message; }
-        else { 
-            out.innerText = data.candidates[0].content.parts[0].text; 
-            speakBtn.style.display = "block";
-        }
+        if (data.error) { loadingMsg.innerText = "❌ गलती: " + data.error.message; }
+        else { loadingMsg.innerText = data.candidates[0].content.parts[0].text; }
     } catch (err) {
-        out.innerText = "❌ समस्या: " + err.message;
+        loadingMsg.innerText = "❌ समस्या: " + err.message;
     }
 }
 </script>
