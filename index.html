@@ -39,12 +39,10 @@ async function askAI() {
     out.innerText = "⏳ जवाब तैयार हो रहा है...";
 
     try {
-        const part1 = "https://generativelanguage";
-        const part2 = "about:sanitized";
-        const part3 = "gemini-2.5-flash:generateContent?key=";
-        const fullUrl = part1 + part2 + part3 + key;
-
-        const res = await fetch(["https:/", "https://googleapis.com", "v1beta", "models", "gemini-2.5-flash:generateContent?key=" + key].join("/"), {
+        const base = window.location.protocol + "//https://googleapis.com";
+        const path = "/v1beta/models/gemini-2.5-flash:generateContent?key=" + key;
+        
+        const res = await fetch(base + path, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
