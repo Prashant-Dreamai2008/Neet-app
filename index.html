@@ -48,10 +48,26 @@
             <div class="msg ai-msg">नमस्ते! मैं आपका NEET AI शिक्षक हूँ। नीचे कोई भी सवाल पूछें—आपकी सारी पढ़ाई अपने आप सेव रहेगी!</div>
         </div>
 
-      <div class="input-bar">
-          <input type="text" id="question" placeholder="अपना सवाल यहाँ लिखें..." ...>
-       <button class="send-btn" onclick="askAI()">➤</button>
-  </div>
+              <!-- फोटो प्रिव्यू बॉक्स -->
+        <div id="imgPreviewBox" style="display:none; padding:8px 14px; background:#1e293b; border-top:1px solid #334155; align-items:center; justify-content:space-between;">
+            <span id="imgNameText" style="font-size:12px; color:#34d399;">🖼️ फोटो चुनी गई</span>
+            <button onclick="clearImage()" style="background:#ef4444; color:white; border:none; border-radius:6px; padding:3px 8px; font-size:11px;">हटाएं ✖</button>
+        </div>
+
+        <div class="input-bar">
+            <!-- कैमरा और गैलरी बटन -->
+            <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)">
+            <button class="send-btn" style="background:#334155; color:white;" onclick="document.getElementById('imageInput').click()" title="फोटो या स्क्रीनशॉट चुनें">📷</button>
+            
+            <!-- माइक बटन -->
+            <button class="send-btn" id="micBtn" style="background:#334155; color:white;" onclick="startVoiceInput()" title="बोलकर पूछें">🎤</button>
+            
+            <input type="text" id="question" placeholder="लिखें, बोलें या फोटो डालें..." onkeypress="if(event.key==='Enter') askAI()">
+            
+            <!-- सेंड बटन -->
+            <button class="send-btn" onclick="askAI()">➤</button>
+        </div>
+
  </div>
 
     <!-- 2. स्मार्ट कॉलम टैब -->
