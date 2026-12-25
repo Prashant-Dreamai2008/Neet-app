@@ -184,19 +184,22 @@ function speakHumanVoice(text) {
     stopSpeaking();
     if (!('speechSynthesis' in window)) return;
 
-    const cleanText = text.replace(/[*#_`]/g, "");
+    const cleanText = text.replace(/[*#_`~•]/g, "").replace(/[\u{1F600}-\u{1F6FF}]/gu, "");
     const utterance = new SpeechSynthesisUtterance(cleanText);
     
     const voices = window.speechSynthesis.getVoices();
-    const naturalVoice = voices.find(v => v.lang.includes("hi-IN") && (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Swara") || v.name.includes("Madhur"))) 
-                      || voices.find(v => v.lang.includes("hi-IN")) 
-                      || voices.find(v => v.lang.includes("en-IN"));
+    const naturalVoice = voices.find(v => v.lang === "hi-IN" && !v.localService)
+                      || voices.find(v => v.lang === "hi-IN" && (v.name.includes("Google") || v.name.includes("Swara") || v.name.includes("Madhur")))
+                      || voices.find(v => v.lang === "en-IN" && !v.localService)
+                      || voices.find(v => v.lang.includes("hi-IN"));
     
     if (naturalVoice) utterance.voice = naturalVoice;
-    utterance.rate = 1.02;
-    utterance.pitch = 0.98;
+    utterance.lang = "hi-IN";
+    utterance.rate = 0.94;
+    utterance.pitch = 0.88;
     window.speechSynthesis.speak(utterance);
 }
+
 
 if ('speechSynthesis' in window) {
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
