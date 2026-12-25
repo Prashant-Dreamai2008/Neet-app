@@ -150,41 +150,136 @@ function runSmartTool(type) {
 
 setupWelcome();
 
-// Gemini 3.5 Flash Lite से जवाब लाना
+// --- फोटो/स्क्रीनशॉट + इंसानी आवाज़ + बीच में टोकने (Barge-in) सिस्टम ---
+let selectedImageBase64 = null;
+let selectedImageMime = null;
+
+function handleImageSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    selectedImageMime = file.type;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        selectedImageBase64 = e.target.result.split(",")[1];
+        document.getElementById("imgPreviewBox").style.display = "flex";
+        document.getElementById("imgNameText").innerText = "🖼️ " + file.name.slice(0, 20) + "... तैयार है";
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearImage() {
+    selectedImageBase64 = null;
+    selectedImageMime = null;
+    document.getElementById("imageInput").value = "";
+    document.getElementById("imgPreviewBox").style.display = "none";
+}
+
+function stopSpeaking() {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+function speakHumanVoice(text) {
+    stopSpeaking();
+    if (!('speechSynthesis' in window)) return;
+
+    const cleanText = text.replace(/[*#_`]/g, "");
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    
+    const voices = window.speechSynthesis.getVoices();
+    const naturalVoice = voices.find(v => v.lang.includes("hi-IN") && (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Swara") || v.name.includes("Madhur"))) 
+                      || voices.find(v => v.lang.includes("hi-IN")) 
+                      || voices.find(v => v.lang.includes("en-IN"));
+    
+    if (naturalVoice) utterance.voice = naturalVoice;
+    utterance.rate = 1.02;
+    utterance.pitch = 0.98;
+    window.speechSynthesis.speak(utterance);
+}
+
+if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+function startVoiceInput() {
+    stopSpeaking();
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert("कृपया बोलने के लिए Chrome ब्राउज़र का उपयोग करें।");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "hi-IN";
+    const micBtn = document.getElementById("micBtn");
+    micBtn.style.background = "#ef4444";
+
+    recognition.onresult = function(event) {
+        const spokenText = event.results[0][0].transcript;
+        document.getElementById("question").value = spokenText;
+        micBtn.style.background = "#334155";
+        askAI();
+    };
+
+    recognition.onerror = function() { micBtn.style.background = "#334155"; };
+    recognition.onend = function() { micBtn.style.background = "#334155"; };
+    recognition.start();
+}
+
 async function askAI() {
+    stopSpeaking();
     const mode = document.getElementById('mode').value;
     const qInput = document.getElementById('question');
     const q = qInput.value.trim();
 
-    if (!q) { alert("कृपया अपना सवाल लिखें!"); return; }
-    addMessage(q, "user-msg");
+    if (!q && !selectedImageBase64) {
+        alert("कृपया सवाल लिखें, बोलें या कोई फोटो/स्क्रीनशॉट चुनें!");
+        return;
+    }
+
+    const displayUserText = selectedImageBase64 ? (q ? `🖼️ [फोटो भेजी] ${q}` : "🖼️ [फोटो से सवाल पूछा]") : q;
+    addMessage(displayUserText, "user-msg");
     qInput.value = "";
-    const loadingMsg = addMessage("⏳ सोच रहा हूँ...", "ai-msg");
+    const loadingMsg = addMessage("⏳ देख और समझ रहा हूँ...", "ai-msg");
 
     try {
         const keyRes = await fetch(DB_URL + "/config/secret");
         const keyData = await keyRes.json();
         const key = keyData.fields?.geminiKey?.stringValue;
-        if (!key) { loadingMsg.innerText = "❌ कृपया पहले Firebase Firestore में config -> secret -> geminiKey सेव करें!"; return; }
+        if (!key) { loadingMsg.innerText = "❌ कृपया पहले Firebase में geminiKey सेव करें!"; return; }
 
         const p = String.fromCharCode(104,116,116,112,115,58,47,47,103,101,110,101,114,97,116,105,118,101,108,97,110,103,117,97,103,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,118,49,98,101,116,97,47,109,111,100,101,108,115,47,103,101,109,105,110,105,45,51,46,53,45,102,108,97,115,104,45,108,105,116,101,58,103,101,110,101,114,97,116,101,67,111,110,116,101,110,116,63,107,101,121,61);
         const studentName = currentUser ? currentUser : "छात्र";
 
+        const promptText = `You are a professional, modern NEET AI Mentor. Student Name: ${studentName}. Task: ${mode}. User Question: ${q || "इस फोटो/स्क्रीनशॉट में दिए गए प्रश्न या नोट्स को ध्यान से पढ़कर NEET के अनुसार आसान और सटीक हल समझाएं।"}. Reply directly in ${userLang} using crisp points and a respectful, natural human tone suitable for voice reading.`;
+
+        const requestParts = [{ text: promptText }];
+        if (selectedImageBase64) {
+            requestParts.push({
+                inlineData: {
+                    mimeType: selectedImageMime,
+                    data: selectedImageBase64
+                }
+            });
+            clearImage();
+        }
+
         const res = await fetch(p + key, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: `तुम एक आधुनिक और प्रोफेशनल NEET AI Mentor हो। छात्र का नाम ${studentName} है। मांग: ${mode}। सवाल: ${q}। सीधे और सटीक पॉइंट्स में ${userLang} भाषा में जवाब दो। कभी भी 'बेटा' या 'बच्चे' जैसे शब्दों का इस्तेमाल मत करना, छात्र से सम्मानजनक और दोस्ताना प्रोफेशनल लहजे में बात करो।` }] }]
-            })
+            body: JSON.stringify({ contents: [{ parts: requestParts }] })
         });
         const data = await res.json();
         if (data.error) { loadingMsg.innerText = "❌ गलती: " + data.error.message; }
         else { 
             const ans = data.candidates[0].content.parts[0].text;
             loadingMsg.innerText = ans;
-            saveChat(q, ans);
+            saveChat(displayUserText, ans);
+            speakHumanVoice(ans);
         }
     } catch (err) {
         loadingMsg.innerText = "❌ समस्या: " + err.message;
     }
 }
+
