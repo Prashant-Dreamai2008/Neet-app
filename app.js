@@ -203,29 +203,53 @@ if ('speechSynthesis' in window) {
 }
 
 function startVoiceInput() {
-    stopSpeaking();
+    stopSpeaking(); // दबाते ही AI तुरंत चुप हो जाएगा!
+    const micBtn = document.getElementById("micBtn");
+    const qInput = document.getElementById("question");
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
     if (!SpeechRecognition) {
-        alert("कृपया बोलने के लिए Chrome ब्राउज़र का उपयोग करें।");
+        // अगर फोन के वेब-व्यू में माइक API बंद है, तो सीधे टाइपिंग बॉक्स और कीबोर्ड खोल देगा
+        qInput.focus();
+        alert("इस ऐप मोड में सीधा माइक सपोर्ट नहीं है—नीचे कीबोर्ड वाले माइक 🎙️ से बोलकर लिखें!");
         return;
     }
 
-    const recognition = new SpeechRecognition();
-    recognition.lang = "hi-IN";
-    const micBtn = document.getElementById("micBtn");
-    micBtn.style.background = "#ef4444";
+    try {
+        const recognition = new SpeechRecognition();
+        recognition.lang = "hi-IN";
+        recognition.interimResults = false;
 
-    recognition.onresult = function(event) {
-        const spokenText = event.results[0][0].transcript;
-        document.getElementById("question").value = spokenText;
-        micBtn.style.background = "#334155";
-        askAI();
-    };
+        micBtn.style.background = "#ef4444"; // लाल रंग = सुन रहा है
+        qInput.placeholder = "🎙️ बोलिए, मैं सुन रहा हूँ...";
 
-    recognition.onerror = function() { micBtn.style.background = "#334155"; };
-    recognition.onend = function() { micBtn.style.background = "#334155"; };
-    recognition.start();
+        recognition.onresult = function(event) {
+            const spokenText = event.results[0][0].transcript;
+            qInput.value = spokenText;
+            micBtn.style.background = "#334155";
+            qInput.placeholder = "लिखें, बोलें या फोटो डालें...";
+            askAI(); // बोलते ही सीधे जवाब भेजेगा
+        };
+
+        recognition.onerror = function(e) {
+            micBtn.style.background = "#334155";
+            qInput.placeholder = "लिखें, बोलें या फोटो डालें...";
+            alert("माइक चालू नहीं हो पाया (" + e.error + ")। कृपया कीबोर्ड के माइक से बोलें।");
+        };
+
+        recognition.onend = function() {
+            micBtn.style.background = "#334155";
+            qInput.placeholder = "लिखें, बोलें या फोटो डालें...";
+        };
+
+        recognition.start();
+    } catch (err) {
+        alert("माइक एरर: " + err.message);
+    }
 }
+
+
+
 
 async function askAI() {
     stopSpeaking();
