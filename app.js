@@ -303,7 +303,7 @@ async function askAI() {
             const ans = data.candidates[0].content.parts[0].text;
             loadingMsg.innerText = ans;
             saveChat(displayUserText, ans);
-            speakHumanVoice(ans);
+           // speakHumanVoice(ans);
         }
     } catch (err) {
         loadingMsg.innerText = "❌ समस्या: " + err.message;
