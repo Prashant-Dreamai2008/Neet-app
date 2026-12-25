@@ -1,16 +1,15 @@
 {
   "name": "NEET & NCERT AI Tutor",
   "short_name": "NEET AI",
-  "start_url": "./index.html",
+  "start_url": "index.html",
   "display": "standalone",
-  "background_color": "#0d47a1",
-  "theme_color": "#1a73e8",
+  "background_color": "#0f172a",
+  "theme_color": "#059669",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "Neet_icon.jpg",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/jpeg"
     }
   ]
 }
