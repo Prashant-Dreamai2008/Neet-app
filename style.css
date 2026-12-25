@@ -300,3 +300,6 @@ input, select {
 
 .modal-box h3 { color: #34d399; margin-bottom: 12px; }
 .modal-box label { display: block; font-size: 13px; margin: 10px 0 5px; color: #cbd5e1; }
+
+.send-btn { flex-shrink: 0; }
+.input-bar input { min-width: 0; }
