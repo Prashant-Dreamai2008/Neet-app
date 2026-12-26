@@ -235,8 +235,9 @@ function updateStreak() {
         localStorage.setItem("neet_last_day", today);
     }
     const tag = document.getElementById("activeUserTag");
-    if (tag) tag.innerHTML = '🔥 ' + streak + ' Day Streak • <span onclick="shareApp()" style="color:#34d399; text-decoration:underline; cursor:pointer;">Share App</span>';
-}
+        const daysLeft = Math.max(0, Math.ceil((new Date("2027-05-02") - new Date()) / 86400000));
+    if (tag) tag.innerHTML = '🔥 ' + streak + 'd • ⏳ ' + daysLeft + ' दिन बाकी • <span onclick="shareApp()" style="color:#047857; font-weight:bold; text-decoration:underline; cursor:pointer;">Share</span>';
+    
 function shareApp() {
     const appLink = "https://github.io";
     if (navigator.share) {
