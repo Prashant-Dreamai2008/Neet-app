@@ -209,4 +209,24 @@ async function askAI() {
             })
         });
 
+        const data = await res.json();
+        if (data.error) {
+            loadingMsg.innerText = "❌ त्रुटि: " + data.error.message;
+        } else {
+            const rawAns = data.candidates[0].content.parts[0].text;
+            const cleanAns = formatProfessionalText(rawAns);
+            loadingMsg.innerText = cleanAns;
+            saveChat(displayUserText, cleanAns);
+
+            chatHistoryMemory.push({ role: "user", parts: [{ text: currentQuestionText }] });
+            chatHistoryMemory.push({ role: "model", parts: [{ text: cleanAns }] });
+            if (chatHistoryMemory.length > 4) chatHistoryMemory = chatHistoryMemory.slice(-4);
+        }
+    } catch (err) {
+        loadingMsg.innerText = "❌ समस्या: " + err.message;
+    }
+}
+
+setupWelcome();
+getFastKey();
 
