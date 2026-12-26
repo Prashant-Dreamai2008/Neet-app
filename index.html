@@ -8,7 +8,6 @@
     <link rel="apple-touch-icon" href="Neet_icon.jpg">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#047857">
-    <!-- अलग CSS फाइल से जोड़ा गया -->
     <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
@@ -26,7 +25,7 @@
         <button class="settings-btn" onclick="openSettings()" title="Settings">⚙️</button>
     </div>
 
-        <div class="nav-tabs">
+    <div class="nav-tabs">
         <div class="nav-tab active" onclick="switchTab('chatView', this)">💬 AI Chat</div>
         <div class="nav-tab" onclick="switchTab('smartView', this)">📚 NCERT & सूत्र</div>
         <div class="nav-tab" onclick="switchTab('historyView', this)">🕒 History</div>
@@ -44,9 +43,9 @@
             </select>
         </div>
 
-                <div class="chat-area" id="chatBox">
+        <div class="chat-area" id="chatBox">
             <div id="quickChips" style="display:flex; flex-direction:column; gap:8px; margin:auto 0; padding:10px;">
-                <div style="text-align:center; color:#94a3b8; font-size:13px; margin-bottom:6px;">✨ तुरंत शुरू करने के लिए नीचे टैप करें या अपना सवाल लिखें:</div>
+                <div style="text-align:center; color:#94a3b8; font-size:13px; margin-bottom:6px;">✨ तुरंत शुरू करने के लिए टैप करें या नीचे सवाल लिखें:</div>
                 <button onclick="quickAsk('Cell Cycle और Division की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।')" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">🧬 Cell Cycle: NCERT की छिपी हुई लाइनें</button>
                 <button onclick="quickAsk('Electrostatics के सभी महत्वपूर्ण NEET फॉर्मूले एक साथ लिखें।')" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">⚡ Electrostatics: सभी NEET फॉर्मूले</button>
                 <button onclick="quickAsk('Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।')" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">📝 Human Physiology: 5 प्रैक्टिस MCQ</button>
@@ -73,8 +72,7 @@
             
             <button class="send-btn" onclick="askAI()">➤</button>
         </div>
-
- </div>
+    </div>
 
     <!-- 2. स्मार्ट कॉलम टैब -->
     <div id="smartView" class="tab-view">
@@ -130,7 +128,7 @@
     </div>
 </div>
 
-<!-- अलग JS फाइल से जोड़ा गया -->
 <script src="app.js?v=16"></script>
 </body>
 </html>
+
