@@ -71,6 +71,21 @@ function runSmartTool(type) {
     document.getElementById("question").value = prompt;
     askAI();
 }
+    function addMessage(text, className) {
+    const box = document.getElementById("chatBox");
+    const div = document.createElement("div");
+    div.className = "msg " + className;
+    div.innerText = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+}
+
+async function saveChat(q, a) {
+    try {
+        await fetch(DB_URL + "/chats", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ fields: { user: { stringValue: currentUser || "Student" }, question: { stringValue: q }, answer: { stringValue: a }, timestamp: { timestampValue: new Date().toISOString() } } })
         });
     } catch (e) {}
