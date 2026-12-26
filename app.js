@@ -207,6 +207,7 @@ async function askAI() {
 
 // WhatsApp jaisa ungli se slide (swipe) karke tab badalne ka feature
 // 1. Sirf seedha horizontal swipe karne par hi tab badlega (vertical scroll mein nahi)
+
 let touchStartX = 0, touchStartY = 0;
 document.addEventListener('touchstart', e => {
     touchStartX = e.changedTouches[0].screenX;
@@ -216,42 +217,19 @@ document.addEventListener('touchstart', e => {
 document.addEventListener('touchend', e => {
     const diffX = e.changedTouches[0].screenX - touchStartX;
     const diffY = e.changedTouches[0].screenY - touchStartY;
-    if (Math.abs(diffX) < 110 || Math.abs(diffX) < Math.abs(diffY) * 2) return;
+    if (Math.abs(diffX) < 55 || Math.abs(diffX) < Math.abs(diffY) * 1.5) return;
     const tabs = Array.from(document.querySelectorAll('.nav-tab'));
     const idx = tabs.findIndex(t => t.classList.contains('active'));
     if (diffX < 0 && idx < tabs.length - 1) tabs[idx + 1].click();
     if (diffX > 0 && idx > 0) tabs[idx - 1].click();
 }, { passive: true });
 
-// 2. Daily Study Streak + Share Button (Students ko roz wapas laane ke liye)
-function updateStreak() {
-    const today = new Date().toDateString();
-    const lastDay = localStorage.getItem("neet_last_day");
-    let streak = parseInt(localStorage.getItem("neet_streak") || "0");
-    if (lastDay !== today) {
-        const yesterday = new Date(Date.now() - 86400000).toDateString();
-        streak = (lastDay === yesterday) ? streak + 1 : 1;
-        localStorage.setItem("neet_streak", streak);
-        localStorage.setItem("neet_last_day", today);
-    }
-    const tag = document.getElementById("activeUserTag");
-        const daysLeft = Math.max(0, Math.ceil((new Date("2027-05-02") - new Date()) / 86400000));
-    if (tag) tag.innerHTML = '🔥 ' + streak + 'd • ⏳ ' + daysLeft + ' दिन बाकी • <span onclick="shareApp()" style="color:#047857; font-weight:bold; text-decoration:underline; cursor:pointer;">Share</span>';
-    
-function shareApp() {
-    const appLink = "https://github.io";
-    if (navigator.share) {
-        navigator.share({
-            title: 'NEET & NCERT AI Tutor',
-            text: '📚 *NEET & NCERT AI Tutor*\nNCERT की छिपी हुई लाइनें और फॉर्मूले 1 सेकंड में निकालें 👇\n' + appLink
-        });
-    } else {
-        navigator.clipboard.writeText(appLink);
-        alert("NEET & NCERT AI Tutor का लिंक कॉपी हो गया है!");
-    }
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
-
 
 setupWelcome();
 updateStreak();
+
+
 
