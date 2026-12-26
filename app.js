@@ -24,7 +24,7 @@ function setupWelcome() {
     if (currentUser) {
         box.innerHTML = '<div>स्वागत है, <b>' + currentUser + '</b>! 🎯</div><button class="change-btn" onclick="switchUser()">नाम बदलें</button>';
     } else {
-        box.innerHTML = '<div style="display:flex; gap:6px; width:100%;"><input type="text" id="nameInput" placeholder="अपना नाम लिखें..." style="flex:1; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:white;"><button onclick="saveName()" style="background:#10b981; color:#0f172a; border:none; border-radius:6px; padding:6px 12px; font-weight:bold;">सेव</button></div>';
+        box.innerHTML = '<div style="display:flex; gap:6px; width:100%;"><input type="text" id="nameInput" placeholder="अपना नाम लिखें..." style="flex:1; padding:6px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc; color:#111b21;"><button onclick="saveName()" style="background:#047857; color:white; border:none; border-radius:6px; padding:6px 12px; font-weight:bold;">सेव</button></div>';
     }
 }
 
@@ -71,6 +71,7 @@ function runSmartTool(type) {
     document.getElementById("question").value = prompt;
     askAI();
 }
+
 function addMessage(text, className) {
     const chips = document.getElementById("quickChips");
     if (chips) chips.style.display = "none";
@@ -96,22 +97,21 @@ async function saveChat(q, a) {
 async function loadHistory() {
     const list = document.getElementById("historyList");
     if (!list) return;
-    list.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:13px;">⏳ लोड हो रहा है...</p>';
+    list.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px;">⏳ लोड हो रहा है...</p>';
     try {
         const res = await fetch(DB_URL + "/chats?pageSize=20");
         const data = await res.json();
-        if (!data.documents) { list.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:13px;">अभी कोई हिस्ट्री नहीं है।</p>'; return; }
+        if (!data.documents) { list.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px;">अभी कोई हिस्ट्री नहीं है।</p>'; return; }
         list.innerHTML = "";
         data.documents.reverse().forEach(doc => {
             const f = doc.fields;
             const item = document.createElement("div");
-            item.style = "background:#1e293b; padding:12px; border-radius:10px; margin-bottom:10px; border:1px solid #334155;";
-            item.innerHTML = '<div style="color:#34d399; font-weight:bold; font-size:13px;">❓ ' + (f.question ? f.question.stringValue : "") + '</div><div style="color:#e2e8f0; font-size:13px; margin-top:4px; white-space:pre-wrap;">' + (f.answer ? f.answer.stringValue.slice(0, 220) : "") + '...</div>';
+            item.className = "smart-card";
+            item.innerHTML = '<div style="color:#047857; font-weight:bold; font-size:13px;">❓ ' + (f.question ? f.question.stringValue : "") + '</div><div style="color:#111b21; font-size:13px; margin-top:4px; white-space:pre-wrap;">' + (f.answer ? f.answer.stringValue.replace(/<[^>]*>/g, '').slice(0, 220) : "") + '...</div>';
             list.appendChild(item);
         });
     } catch (e) { list.innerHTML = '<p style="text-align:center; color:#ef4444; font-size:13px;">हिस्ट्री लोड नहीं हो सकी।</p>'; }
 }
-
 function handleImageSelect(event) {
     const file = event.target.files.item(0);
     if (!file) return;
@@ -142,19 +142,19 @@ function startVoiceInput() {
     micBtn.style.background = "#ef4444";
     recognition.onresult = function(event) {
         qInput.value = event.results.item(0).item(0).transcript;
-        micBtn.style.background = "#334155";
+        micBtn.style.background = "#1e293b";
         askAI();
     };
-    recognition.onend = function() { micBtn.style.background = "#334155"; };
+    recognition.onend = function() { micBtn.style.background = "#1e293b"; };
     recognition.start();
 }
 
 function formatText(t) {
     return t
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/^###\s*(.*$)/gim, '<b style="font-size:15px; color:#34d399;">$1</b>')
-        .replace(/^##\s*(.*$)/gim, '<b style="font-size:16px; color:#34d399;">$1</b>')
-        .replace(/\*\*(.*?)\*\*/g, '<b style="color:#ffffff;">$1</b>')
+        .replace(/^###\s*(.*$)/gim, '<b style="font-size:15px; color:#047857;">$1</b>')
+        .replace(/^##\s*(.*$)/gim, '<b style="font-size:16px; color:#047857;">$1</b>')
+        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
         .replace(/^\*\s+/gm, '• ')
         .replace(/^-\s+/gm, '• ')
         .replace(/---/g, '')
@@ -197,7 +197,7 @@ async function askAI() {
         });
         const data = await res.json();
         if (data.error) { loadingMsg.innerText = "❌ त्रुटि: " + data.error.message; return; }
-              const ans = formatText(data.candidates.at(0).content.parts.at(0).text);
+        const ans = formatText(data.candidates.at(0).content.parts.at(0).text);
         loadingMsg.innerHTML = ans;
         saveChat(userText, ans);
     } catch (err) {
@@ -205,8 +205,38 @@ async function askAI() {
     }
 }
 
-// WhatsApp jaisa ungli se slide (swipe) karke tab badalne ka feature
-// 1. Sirf seedha horizontal swipe karne par hi tab badlega (vertical scroll mein nahi)
+function quickAsk(text) {
+    document.getElementById("question").value = text;
+    askAI();
+}
+
+function updateStreak() {
+    const today = new Date().toDateString();
+    const lastDay = localStorage.getItem("neet_last_day");
+    let streak = parseInt(localStorage.getItem("neet_streak") || "0");
+    if (lastDay !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        streak = (lastDay === yesterday) ? streak + 1 : 1;
+        localStorage.setItem("neet_streak", streak);
+        localStorage.setItem("neet_last_day", today);
+    }
+    const daysLeft = Math.max(0, Math.ceil((new Date("2027-05-02") - new Date()) / 86400000));
+    const tag = document.getElementById("activeUserTag");
+    if (tag) tag.innerHTML = '🔥 ' + streak + 'd • ⏳ ' + daysLeft + ' दिन बाकी • <span onclick="shareApp()" style="color:#047857; font-weight:bold; text-decoration:underline; cursor:pointer;">Share</span>';
+}
+
+function shareApp() {
+    const appLink = window.location.origin + window.location.pathname;
+    if (navigator.share) {
+        navigator.share({
+            title: 'NEET & NCERT AI Tutor',
+            text: '📚 *NEET & NCERT AI Tutor*\nNCERT की छिपी हुई लाइनें और फॉर्मूले 1 सेकंड में निकालें 👇\n' + appLink
+        });
+    } else {
+        navigator.clipboard.writeText(appLink);
+        alert("NEET & NCERT AI Tutor का लिंक कॉपी हो गया है!");
+    }
+}
 
 let touchStartX = 0, touchStartY = 0;
 document.addEventListener('touchstart', e => {
@@ -217,19 +247,12 @@ document.addEventListener('touchstart', e => {
 document.addEventListener('touchend', e => {
     const diffX = e.changedTouches[0].screenX - touchStartX;
     const diffY = e.changedTouches[0].screenY - touchStartY;
-    if (Math.abs(diffX) < 35 || Math.abs(diffX) < Math.abs(diffY) * 1.5) return;
+    if (Math.abs(diffX) < 35 || Math.abs(diffX) < Math.abs(diffY)) return;
     const tabs = Array.from(document.querySelectorAll('.nav-tab'));
     const idx = tabs.findIndex(t => t.classList.contains('active'));
     if (diffX < 0 && idx < tabs.length - 1) tabs[idx + 1].click();
     if (diffX > 0 && idx > 0) tabs[idx - 1].click();
 }, { passive: true });
 
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
-
 setupWelcome();
 updateStreak();
-
-
-
