@@ -1,6 +1,5 @@
 const PROJECT_ID = "neet-ai-386be";
-const DB_URL = "https://googleapis.com" + PROJECT_ID + "/databases/(default)/documents";
-
+const DB_URL = "https://" + "https://googleapis.com" + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents";
 let currentUser = localStorage.getItem("neet_user_name") || "";
 let userLang = localStorage.getItem("neet_user_lang") || "Hindi";
 let cachedGeminiKey = null;
