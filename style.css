@@ -304,4 +304,6 @@ input, select {
 .send-btn { flex-shrink: 0; }
 .input-bar input { min-width: 0; }
 html, body { overscroll-behavior-y: none !important; }
-.msg { -webkit-touch-callout: none; }
+.msg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
+
