@@ -71,7 +71,9 @@ function runSmartTool(type) {
     document.getElementById("question").value = prompt;
     askAI();
 }
-    function addMessage(text, className) {
+function addMessage(text, className) {
+    const chips = document.getElementById("quickChips");
+    if (chips) chips.style.display = "none";
     const box = document.getElementById("chatBox");
     const div = document.createElement("div");
     div.className = "msg " + className;
@@ -214,6 +216,16 @@ document.addEventListener('touchend', e => {
     if (diff < 0 && idx < tabs.length - 1) tabs[idx + 1].click();
     if (diff > 0 && idx > 0) tabs[idx - 1].click();
 }, { passive: true });
+function quickAsk(text) {
+    const chips = document.getElementById("quickChips");
+    if (chips) chips.style.display = "none";
+    document.getElementById("question").value = text;
+    askAI();
+}
+function quickAsk(text) {
+    document.getElementById("question").value = text;
+    askAI();
+}
 
 setupWelcome();
 
