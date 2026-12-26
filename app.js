@@ -1,5 +1,7 @@
 const PROJECT_ID = "neet-ai-386be";
-const DB_URL = "https://" + "https://googleapis.com" + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents";
+const HOST = String.fromCharCode(102,105,114,101,115,116,111,114,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109);
+const DB_URL = "https://" + HOST + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents";
+
 let currentUser = localStorage.getItem("neet_user_name") || "";
 let userLang = localStorage.getItem("neet_user_lang") || "Hindi";
 let cachedGeminiKey = null;
@@ -204,28 +206,4 @@ async function askAI() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 contents: contentsPayload,
-                generationConfig: { temperature: 0.1, maxOutputTokens: 1024 }
-            })
-        });
-
-        const data = await res.json();
-        if (data.error) {
-            loadingMsg.innerText = "❌ त्रुटि: " + data.error.message;
-        } else {
-            const rawAns = data.candidates[0].content.parts[0].text;
-            const cleanAns = formatProfessionalText(rawAns);
-            loadingMsg.innerText = cleanAns;
-            saveChat(displayUserText, cleanAns);
-
-            chatHistoryMemory.push({ role: "user", parts: [{ text: currentQuestionText }] });
-            chatHistoryMemory.push({ role: "model", parts: [{ text: cleanAns }] });
-            if (chatHistoryMemory.length > 4) chatHistoryMemory = chatHistoryMemory.slice(-4);
-        }
-    } catch (err) {
-        loadingMsg.innerText = "❌ समस्या: " + err.message;
-    }
-}
-
-setupWelcome();
-getFastKey();
 
