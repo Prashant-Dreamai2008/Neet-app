@@ -237,16 +237,20 @@ function updateStreak() {
     const tag = document.getElementById("activeUserTag");
     if (tag) tag.innerHTML = '🔥 ' + streak + ' Day Streak • <span onclick="shareApp()" style="color:#34d399; text-decoration:underline; cursor:pointer;">Share App</span>';
 }
-
 function shareApp() {
-    const url = window.location.href;
+    const appLink = "https://github.io";
     if (navigator.share) {
-        navigator.share({ title: 'NEET & NCERT AI Tutor', text: 'NEET aur NCERT ke hidden points aur formulas nikalne ke liye yeh free AI app try karo:', url: url });
+        navigator.share({
+            title: 'NEET & NCERT AI Tutor',
+            text: '📚 *NEET & NCERT AI Tutor*\nNCERT की छिपी हुई लाइनें और फॉर्मूले 1 सेकंड में निकालें 👇\n' + appLink
+        });
     } else {
-        navigator.clipboard.writeText(url);
-        alert("App लिंक कॉपी हो गया है! अब WhatsApp पर दोस्तों को भेजें।");
+        navigator.clipboard.writeText(appLink);
+        alert("NEET & NCERT AI Tutor का लिंक कॉपी हो गया है!");
     }
 }
 
+
 setupWelcome();
 updateStreak();
+
