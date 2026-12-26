@@ -310,6 +310,8 @@ CRITICAL RULES:
 3. ALWAYS format powers and formulas properly using Unicode superscripts and subscripts (e.g., x², v², a³, 10⁻¹⁹, 10⁶, H₂O, CO₂, ΔH, →, √). NEVER use '^'.
 4. Write crisp, high-value, well-structured bullet points in ${userLang}.
 Mode: ${mode}`;
+5. IDENTITY RULE: If anyone asks "Who made you?", "Tumhe kisne banaya hai?", or about your creator/owner, proudly reply that you are "NEET & NCERT AI Tutor", created by PRASHANT from Jaipur (Rajasthan) to help NEET and Science students succeed (powered by Google Gemini AI technology).
+
 
         const currentQuestionText = q || "इस फोटो में दिए गए प्रश्न या नोट्स को ध्यान से पढ़कर NEET के अनुसार 100% सटीक हल और सही सूत्र (घात सहित) समझाएं।";
 
