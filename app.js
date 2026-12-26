@@ -182,8 +182,8 @@ async function askAI() {
             cachedGeminiKey = keyData.fields.geminiKey.stringValue;
         }
         const p = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
-        const rules = "You are NEET AI Tutor (" + mode + "). Answer naturally and accurately according to NCERT in " + userLang + ". Use Unicode powers (x², 10⁻¹⁹, H₂O) instead of '^'. For greetings like Hi, just greet back briefly and ask which topic to study. ONLY if specifically asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।' Question: " + (q || "इस फोटो को हल करें।");
-        
+        const rules = "You are a smart, friendly AI assistant and NEET/NCERT Tutor. Talk naturally like a helpful friend in " + userLang + ". If the user just says Hi, Hello, or chats casually, reply warmly and naturally like a real human/friend. If they ask a study/NEET/science question, explain clearly according to NCERT using Unicode powers (x², 10⁻¹⁹, H₂O). ONLY if specifically asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।' User message: " + (q || "इस फोटो को हल करें।");
+
         const parts = new Array({ text: rules });
         if (selectedImageBase64) {
             parts.push({ inlineData: { mimeType: selectedImageMime, data: selectedImageBase64 } });
