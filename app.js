@@ -206,26 +206,47 @@ async function askAI() {
 }
 
 // WhatsApp jaisa ungli se slide (swipe) karke tab badalne ka feature
-let touchStartX = 0;
-document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+// 1. Sirf seedha horizontal swipe karne par hi tab badlega (vertical scroll mein nahi)
+let touchStartX = 0, touchStartY = 0;
+document.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
+
 document.addEventListener('touchend', e => {
-    const diff = e.changedTouches[0].screenX - touchStartX;
-    if (Math.abs(diff) < 70) return;
+    const diffX = e.changedTouches[0].screenX - touchStartX;
+    const diffY = e.changedTouches[0].screenY - touchStartY;
+    if (Math.abs(diffX) < 110 || Math.abs(diffX) < Math.abs(diffY) * 2) return;
     const tabs = Array.from(document.querySelectorAll('.nav-tab'));
     const idx = tabs.findIndex(t => t.classList.contains('active'));
-    if (diff < 0 && idx < tabs.length - 1) tabs[idx + 1].click();
-    if (diff > 0 && idx > 0) tabs[idx - 1].click();
+    if (diffX < 0 && idx < tabs.length - 1) tabs[idx + 1].click();
+    if (diffX > 0 && idx > 0) tabs[idx - 1].click();
 }, { passive: true });
-function quickAsk(text) {
-    const chips = document.getElementById("quickChips");
-    if (chips) chips.style.display = "none";
-    document.getElementById("question").value = text;
-    askAI();
+
+// 2. Daily Study Streak + Share Button (Students ko roz wapas laane ke liye)
+function updateStreak() {
+    const today = new Date().toDateString();
+    const lastDay = localStorage.getItem("neet_last_day");
+    let streak = parseInt(localStorage.getItem("neet_streak") || "0");
+    if (lastDay !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        streak = (lastDay === yesterday) ? streak + 1 : 1;
+        localStorage.setItem("neet_streak", streak);
+        localStorage.setItem("neet_last_day", today);
+    }
+    const tag = document.getElementById("activeUserTag");
+    if (tag) tag.innerHTML = '🔥 ' + streak + ' Day Streak • <span onclick="shareApp()" style="color:#34d399; text-decoration:underline; cursor:pointer;">Share App</span>';
 }
-function quickAsk(text) {
-    document.getElementById("question").value = text;
-    askAI();
+
+function shareApp() {
+    const url = window.location.href;
+    if (navigator.share) {
+        navigator.share({ title: 'NEET & NCERT AI Tutor', text: 'NEET aur NCERT ke hidden points aur formulas nikalne ke liye yeh free AI app try karo:', url: url });
+    } else {
+        navigator.clipboard.writeText(url);
+        alert("App लिंक कॉपी हो गया है! अब WhatsApp पर दोस्तों को भेजें।");
+    }
 }
 
 setupWelcome();
-
+updateStreak();
