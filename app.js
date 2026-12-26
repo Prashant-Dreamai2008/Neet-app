@@ -11,7 +11,7 @@ let selectedImageMime = null;
 
 function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
     const target = document.getElementById(tabId);
     if (target) target.classList.add('active');
     if (btn) btn.classList.add('active');
@@ -19,7 +19,7 @@ function switchTab(tabId, btn) {
 }
 
 function setupWelcome() {
-    const box = document.getElementById("welcomeBox");
+    const box = document.getElementById("welcomeSection");
     if (!box) return;
     if (currentUser) {
         box.innerHTML = '<div>स्वागत है, <b>' + currentUser + '</b>! 🎯</div><button class="change-btn" onclick="switchUser()">नाम बदलें</button>';
@@ -55,37 +55,22 @@ function saveSettings() {
     }
 }
 
-function runTool(type) {
+function runSmartTool(type) {
     let topic = "";
     let prompt = "";
     if (type === 'ncert') {
         topic = document.getElementById("ncertTopic").value.trim();
         if (!topic) { alert("कृपया पहले चैप्टर का नाम लिखें!"); return; }
-        prompt = topic + " चैप्टर की NCERT किताब की सबसे महत्वपूर्ण छिपी हुई लाइनें (Hidden Lines) पॉइंट्स में बताएं।";
+        prompt = topic + " चैप्टर की NCERT किताब की सबसे महत्वपूर्ण छिपी हुई लाइनें (Hidden Lines) और निचोड़ पॉइंट्स में बताएं।";
     } else if (type === 'formula') {
         topic = document.getElementById("formulaTopic").value.trim();
         if (!topic) { alert("कृपया पहले चैप्टर या टॉपिक का नाम लिखें!"); return; }
         prompt = topic + " के सभी महत्वपूर्ण NEET फॉर्मूले और नियम सही घात (Superscript: x², 10⁻¹⁹, H₂O) के साथ एक साथ लिखें।";
     }
-    switchTab('chatView', document.querySelectorAll('.nav-btn').item(0));
+    switchTab('chatView', document.querySelectorAll('.nav-tab').item(0));
     document.getElementById("question").value = prompt;
     askAI();
 }
-
-function addMessage(text, className) {
-    const box = document.getElementById("chatBox");
-    const div = document.createElement("div");
-    div.className = "msg " + className;
-    div.innerText = text;
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-    return div;
-}
-async function saveChat(q, a) {
-    try {
-        await fetch(DB_URL + "/chats", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ fields: { user: { stringValue: currentUser || "Student" }, question: { stringValue: q }, answer: { stringValue: a }, timestamp: { timestampValue: new Date().toISOString() } } })
         });
     } catch (e) {}
