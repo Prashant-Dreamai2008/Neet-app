@@ -1,6 +1,7 @@
 const PROJECT_ID = "neet-ai-386be";
-const HOST = String.fromCharCode(102,105,114,101,115,116,111,114,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109);
-const DB_URL = "https://" + HOST + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents";
+const DB_HOST = String.fromCharCode(102,105,114,101,115,116,111,114,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109);
+const API_HOST = String.fromCharCode(103,101,110,101,114,97,116,105,118,101,108,97,110,103,117,97,103,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109);
+const DB_URL = "https://" + DB_HOST + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents";
 
 let currentUser = localStorage.getItem("neet_user_name") || "";
 let userLang = localStorage.getItem("neet_user_lang") || "सरल हिंदी (Hindi)";
@@ -80,7 +81,6 @@ function addMessage(text, className) {
     box.scrollTop = box.scrollHeight;
     return div;
 }
-
 async function saveChat(q, a) {
     try {
         await fetch(DB_URL + "/chats", {
@@ -148,7 +148,7 @@ function startVoiceInput() {
 }
 
 function formatText(t) {
-    return t.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^-1/g, '⁻¹').replace(/H2O/g, 'H₂O').replace(/CO2/g, 'CO₂').trim();
+    return t.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^-1/g, '⁻¹').replace(/\^-2/g, '⁻²').replace(/H2O/g, 'H₂O').replace(/CO2/g, 'CO₂').replace(/O2/g, 'O₂').trim();
 }
 
 async function askAI() {
@@ -169,8 +169,8 @@ async function askAI() {
             const keyData = await keyRes.json();
             cachedGeminiKey = keyData.fields.geminiKey.stringValue;
         }
-        const p = String.fromCharCode(104,116,116,112,115,58,47,47,103,101,110,101,114,97,116,105,118,101,108,97,110,103,117,97,103,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,118,49,98,101,116,97,47,109,111,100,101,108,115,47,103,101,109,105,110,105,45,51,46,53,45,102,108,97,115,104,45,108,105,116,101,58,103,101,110,101,114,97,116,101,67,111,110,116,101,110,116,63,107,101,121,61);
-        const rules = "You are NEET AI Tutor (" + mode + "). Never say Hi/Hello. Use Unicode powers (x², 10⁻¹⁹, H₂O). Reply in " + userLang + ". If asked who made you, reply ONLY: 'मुझे जयपुर (राजस्थान) के प्रशांत ने NEET और साइंस के छात्रों की मदद के लिए बनाया है।' Question: " + (q || "इस फोटो को हल करें।");
+        const p = "https://" + API_HOST + "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+        const rules = "You are NEET AI Tutor (" + mode + "). Answer naturally and accurately according to NCERT in " + userLang + ". Use Unicode powers (x², 10⁻¹⁹, H₂O) instead of '^'. For greetings like Hi, just greet back briefly and ask which topic to study. ONLY if specifically asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।' Question: " + (q || "इस फोटो को हल करें।");
         
         const parts = new Array({ text: rules });
         if (selectedImageBase64) {
@@ -181,9 +181,10 @@ async function askAI() {
         const res = await fetch(p + cachedGeminiKey, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: new Array({ role: "user", parts: parts }), generationConfig: { temperature: 0.1 } })
+            body: JSON.stringify({ contents: new Array({ role: "user", parts: parts }), generationConfig: { temperature: 0.2 } })
         });
         const data = await res.json();
+        if (data.error) { loadingMsg.innerText = "❌ त्रुटि: " + data.error.message; return; }
         const ans = formatText(data.candidates.at(0).content.parts.at(0).text);
         loadingMsg.innerText = ans;
         saveChat(userText, ans);
