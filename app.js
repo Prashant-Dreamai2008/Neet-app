@@ -53,7 +53,7 @@ function changeLanguage(lang) {
 function runTool(type) {
     const topic = document.getElementById("toolTopic").value.trim();
     if (!topic) { alert("कृपया पहले चैप्टर का नाम लिखें!"); return; }
-    switchTab('chat-tab', document.querySelectorAll('.nav-btn')[0]);
+    switchTab('chat-tab', document.querySelectorAll('.nav-btn').item(0));
 
     let prompt = "";
     if (type === 'ncert') prompt = topic + " चैप्टर की NCERT किताब की सबसे महत्वपूर्ण छिपी हुई लाइनें (Hidden Lines) पॉइंट्स में बताएं।";
@@ -113,12 +113,12 @@ async function loadHistory() {
 }
 
 function handleImageSelect(event) {
-    const file = event.target.files[0];
+    const file = event.target.files.item(0);
     if (!file) return;
     selectedImageMime = file.type;
     const reader = new FileReader();
     reader.onload = function(e) {
-        selectedImageBase64 = e.target.result.split(",")[1];
+        selectedImageBase64 = e.target.result.split(",").at(1);
         document.getElementById("imgPreviewBox").style.display = "flex";
         document.getElementById("imgNameText").innerText = "🖼️ " + file.name.slice(0, 20) + "... तैयार है";
     };
@@ -143,7 +143,7 @@ function startVoiceInput() {
         micBtn.style.background = "#ef4444";
         qInput.placeholder = "🎙️ बोलिए, मैं सुन रहा हूँ...";
         recognition.onresult = function(event) {
-            qInput.value = event.results[0][0].transcript;
+            qInput.value = event.results.item(0).item(0).transcript;
             micBtn.style.background = "#334155";
             qInput.placeholder = "लिखें, बोलें या फोटो डालें...";
             askAI();
@@ -192,18 +192,41 @@ async function askAI() {
         const systemInstruction = "You are NEET & NCERT AI Tutor for " + studentName + ". RULES: 1. Never say Hi, Hello, or Namaste. Start directly with the answer. 2. Stick 100% to accurate NCERT facts and formulas. 3. Always use proper Unicode superscripts and subscripts (x², v², 10⁻¹⁹, H₂O, CO₂, ΔG, →, √). Never use '^'. 4. Reply in clean bullet points in " + userLang + ". 5. If anyone asks who made or created you, reply ONLY: 'मुझे जयपुर (राजस्थान) के प्रशांत ने NEET और साइंस के छात्रों की मदद के लिए बनाया है।' Do not mention any team or company. Mode: " + mode;
 
         const currentQuestionText = q || "इस फोटो में दिए गए प्रश्न को ध्यान से पढ़कर NEET के अनुसार 100% सटीक हल और सही सूत्र (घात सहित) समझाएं।";
-        const requestParts = [{ text: systemInstruction + "\n\nQuestion: " + currentQuestionText }];
+        const requestParts = new Array({ text: systemInstruction + "\n\nQuestion: " + currentQuestionText });
 
         if (selectedImageBase64) {
             requestParts.push({ inlineData: { mimeType: selectedImageMime, data: selectedImageBase64 } });
             clearImage();
         }
 
-        const contentsPayload = chatHistoryMemory.concat([{ role: "user", parts: requestParts }]);
+        const contentsPayload = chatHistoryMemory.concat(new Array({ role: "user", parts: requestParts }));
 
         const res = await fetch(p + key, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 contents: contentsPayload,
+                generationConfig: { temperature: 0.1, maxOutputTokens: 1024 }
+            })
+        });
 
+        const data = await res.json();
+        if (data.error) {
+            loadingMsg.innerText = "❌ त्रुटि: " + data.error.message;
+        } else {
+            const rawAns = data.candidates.at(0).content.parts.at(0).text;
+            const cleanAns = formatProfessionalText(rawAns);
+            loadingMsg.innerText = cleanAns;
+            saveChat(displayUserText, cleanAns);
+
+            chatHistoryMemory.push({ role: "user", parts: new Array({ text: currentQuestionText }) });
+            chatHistoryMemory.push({ role: "model", parts: new Array({ text: cleanAns }) });
+            if (chatHistoryMemory.length > 4) chatHistoryMemory = chatHistoryMemory.slice(-4);
+        }
+    } catch (err) {
+        loadingMsg.innerText = "❌ समस्या: " + err.message;
+    }
+}
+
+setupWelcome();
+getFastKey();
