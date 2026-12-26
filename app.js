@@ -169,7 +169,7 @@ async function askAI() {
             const keyData = await keyRes.json();
             cachedGeminiKey = keyData.fields.geminiKey.stringValue;
         }
-        const p = "https://" + API_HOST + "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+        const p = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
         const rules = "You are NEET AI Tutor (" + mode + "). Answer naturally and accurately according to NCERT in " + userLang + ". Use Unicode powers (x², 10⁻¹⁹, H₂O) instead of '^'. For greetings like Hi, just greet back briefly and ask which topic to study. ONLY if specifically asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।' Question: " + (q || "इस फोटो को हल करें।");
         
         const parts = new Array({ text: rules });
