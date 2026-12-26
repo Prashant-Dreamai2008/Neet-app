@@ -148,7 +148,17 @@ function startVoiceInput() {
 }
 
 function formatText(t) {
-    return t.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^-1/g, '⁻¹').replace(/\^-2/g, '⁻²').replace(/H2O/g, 'H₂O').replace(/CO2/g, 'CO₂').replace(/O2/g, 'O₂').trim();
+    return t
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/^###\s*(.*$)/gim, '<b style="font-size:15px; color:#34d399;">$1</b>')
+        .replace(/^##\s*(.*$)/gim, '<b style="font-size:16px; color:#34d399;">$1</b>')
+        .replace(/\*\*(.*?)\*\*/g, '<b style="color:#ffffff;">$1</b>')
+        .replace(/^\*\s+/gm, '• ')
+        .replace(/^-\s+/gm, '• ')
+        .replace(/---/g, '')
+        .replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^-1/g, '⁻¹').replace(/\^-2/g, '⁻²')
+        .replace(/H2O/g, 'H₂O').replace(/CO2/g, 'CO₂').replace(/O2/g, 'O₂')
+        .trim();
 }
 
 async function askAI() {
@@ -185,12 +195,25 @@ async function askAI() {
         });
         const data = await res.json();
         if (data.error) { loadingMsg.innerText = "❌ त्रुटि: " + data.error.message; return; }
-        const ans = formatText(data.candidates.at(0).content.parts.at(0).text);
-        loadingMsg.innerText = ans;
+              const ans = formatText(data.candidates.at(0).content.parts.at(0).text);
+        loadingMsg.innerHTML = ans;
         saveChat(userText, ans);
     } catch (err) {
         loadingMsg.innerText = "❌ त्रुटि: " + err.message;
     }
 }
 
+// WhatsApp jaisa ungli se slide (swipe) karke tab badalne ka feature
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+document.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) < 70) return;
+    const tabs = Array.from(document.querySelectorAll('.nav-tab'));
+    const idx = tabs.findIndex(t => t.classList.contains('active'));
+    if (diff < 0 && idx < tabs.length - 1) tabs[idx + 1].click();
+    if (diff > 0 && idx > 0) tabs[idx - 1].click();
+}, { passive: true });
+
 setupWelcome();
+
