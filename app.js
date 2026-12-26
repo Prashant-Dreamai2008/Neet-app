@@ -217,7 +217,7 @@ document.addEventListener('touchstart', e => {
 document.addEventListener('touchend', e => {
     const diffX = e.changedTouches[0].screenX - touchStartX;
     const diffY = e.changedTouches[0].screenY - touchStartY;
-    if (Math.abs(diffX) < 55 || Math.abs(diffX) < Math.abs(diffY) * 1.5) return;
+    if (Math.abs(diffX) < 35 || Math.abs(diffX) < Math.abs(diffY) * 1.5) return;
     const tabs = Array.from(document.querySelectorAll('.nav-tab'));
     const idx = tabs.findIndex(t => t.classList.contains('active'));
     if (diffX < 0 && idx < tabs.length - 1) tabs[idx + 1].click();
