@@ -26,10 +26,10 @@
         <button class="settings-btn" onclick="openSettings()" title="Settings">⚙️</button>
     </div>
 
-    <div class="nav-tabs">
-        <div class="nav-tab active" onclick="switchTab('chatView', this)">💬 AI चैट</div>
-        <div class="nav-tab" onclick="switchTab('smartView', this)">📚 NCERT / सूत्र</div>
-        <div class="nav-tab" onclick="switchTab('historyView', this)">🕒 हिस्ट्री</div>
+        <div class="nav-tabs">
+        <div class="nav-tab active" onclick="switchTab('chatView', this)">💬 AI Chat</div>
+        <div class="nav-tab" onclick="switchTab('smartView', this)">📚 NCERT & सूत्र</div>
+        <div class="nav-tab" onclick="switchTab('historyView', this)">🕒 History</div>
     </div>
 
     <div id="welcomeSection" class="welcome-box"></div>
@@ -44,30 +44,33 @@
             </select>
         </div>
 
-        <div class="chat-area" id="chatBox">
-            <div class="msg ai-msg">नमस्ते! मैं आपका NEET AI शिक्षक हूँ। नीचे कोई भी सवाल पूछें—आपकी सारी पढ़ाई अपने आप सेव रहेगी!</div>
+                <div class="chat-area" id="chatBox">
+            <div id="quickChips" style="display:flex; flex-direction:column; gap:8px; margin:auto 0; padding:10px;">
+                <div style="text-align:center; color:#94a3b8; font-size:13px; margin-bottom:6px;">✨ तुरंत शुरू करने के लिए नीचे टैप करें या अपना सवाल लिखें:</div>
+                <button onclick="quickAsk('Cell Cycle और Division की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।')" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">🧬 Cell Cycle: NCERT की छिपी हुई लाइनें</button>
+                <button onclick="quickAsk('Electrostatics के सभी महत्वपूर्ण NEET फॉर्मूले एक साथ लिखें।')" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">⚡ Electrostatics: सभी NEET फॉर्मूले</button>
+                <button onclick="quickAsk('Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।')" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">📝 Human Physiology: 5 प्रैक्टिस MCQ</button>
+            </div>
         </div>
 
-              <!-- फोटो प्रिव्यू बॉक्स -->
+        <!-- फोटो प्रिव्यू बॉक्स -->
         <div id="imgPreviewBox" style="display:none; padding:8px 14px; background:#1e293b; border-top:1px solid #334155; align-items:center; justify-content:space-between;">
             <span id="imgNameText" style="font-size:12px; color:#34d399;">🖼️ फोटो चुनी गई</span>
             <button onclick="clearImage()" style="background:#ef4444; color:white; border:none; border-radius:6px; padding:3px 8px; font-size:11px;">हटाएं ✖</button>
         </div>
 
         <div class="input-bar">
-            <!-- कैमरा और गैलरी बटन -->
             <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)">
-            <button class="send-btn" style="background:#334155; color:white;" onclick="document.getElementById('imageInput').click()" title="फोटो या स्क्रीनशॉट चुनें">📷</button>
-            
-                        <button class="send-btn" style="background:#1e293b; border:1px solid #334155; color:#34d399; display:flex; align-items:center; justify-content:center;" onclick="document.getElementById('imageInput').click()" title="फोटो चुनें">
+            <button class="send-btn" style="background:#1e293b; border:1px solid #334155; color:#34d399; display:flex; align-items:center; justify-content:center;" onclick="document.getElementById('imageInput').click()" title="कैमरा या गैलरी">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
             </button>
             
             <button class="send-btn" id="micBtn" style="background:#1e293b; border:1px solid #334155; color:#34d399; display:flex; align-items:center; justify-content:center;" onclick="startVoiceInput()" title="बोलकर पूछें">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
             </button>
-
-            <!-- सेंड बटन -->
+            
+            <input type="text" id="question" placeholder="लिखें, बोलें या फोटो डालें..." onkeypress="if(event.key==='Enter') askAI()">
+            
             <button class="send-btn" onclick="askAI()">➤</button>
         </div>
 
@@ -128,6 +131,6 @@
 </div>
 
 <!-- अलग JS फाइल से जोड़ा गया -->
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
