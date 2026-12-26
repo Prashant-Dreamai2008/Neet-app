@@ -3,59 +3,70 @@ const HOST = String.fromCharCode(102,105,114,101,115,116,111,114,101,46,103,111,
 const DB_URL = "https://" + HOST + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents";
 
 let currentUser = localStorage.getItem("neet_user_name") || "";
-let userLang = localStorage.getItem("neet_user_lang") || "Hindi";
+let userLang = localStorage.getItem("neet_user_lang") || "सरल हिंदी (Hindi)";
 let cachedGeminiKey = null;
 let selectedImageBase64 = null;
 let selectedImageMime = null;
 
 function switchTab(tabId, btn) {
-    document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
+    const target = document.getElementById(tabId);
+    if (target) target.classList.add('active');
     if (btn) btn.classList.add('active');
-    if (tabId === 'history-tab') loadHistory();
+    if (tabId === 'historyView') loadHistory();
 }
 
 function setupWelcome() {
     const box = document.getElementById("welcomeBox");
     if (!box) return;
     if (currentUser) {
-        box.innerHTML = '<div>स्वागत है, <b>' + currentUser + '</b>! 🎯</div><button class="change-btn" onclick="resetName()">नाम बदलें</button>';
+        box.innerHTML = '<div>स्वागत है, <b>' + currentUser + '</b>! 🎯</div><button class="change-btn" onclick="switchUser()">नाम बदलें</button>';
     } else {
         box.innerHTML = '<div style="display:flex; gap:6px; width:100%;"><input type="text" id="nameInput" placeholder="अपना नाम लिखें..." style="flex:1; padding:6px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:white;"><button onclick="saveName()" style="background:#10b981; color:#0f172a; border:none; border-radius:6px; padding:6px 12px; font-weight:bold;">सेव</button></div>';
     }
 }
 
 function saveName() {
-    const val = document.getElementById("nameInput").value.trim();
-    if (!val) return;
-    currentUser = val;
+    const inp = document.getElementById("nameInput");
+    if (!inp || !inp.value.trim()) return;
+    currentUser = inp.value.trim();
     localStorage.setItem("neet_user_name", currentUser);
     setupWelcome();
 }
 
-function resetName() {
-    currentUser = "";
-    localStorage.removeItem("neet_user_name");
-    setupWelcome();
+function switchUser() {
+    const newName = prompt("अपना नया नाम लिखें:", currentUser);
+    if (newName && newName.trim()) {
+        currentUser = newName.trim();
+        localStorage.setItem("neet_user_name", currentUser);
+        setupWelcome();
+    }
 }
 
 function openSettings() { document.getElementById("settingsModal").style.display = "flex"; }
 function closeSettings() { document.getElementById("settingsModal").style.display = "none"; }
-function changeLanguage(lang) {
-    userLang = lang;
-    localStorage.setItem("neet_user_lang", lang);
-    alert("भाषा बदल दी गई: " + lang);
-    closeSettings();
+function saveSettings() {
+    const sel = document.getElementById("langSetting");
+    if (sel) {
+        userLang = sel.value;
+        localStorage.setItem("neet_user_lang", userLang);
+    }
 }
 
 function runTool(type) {
-    const topic = document.getElementById("toolTopic").value.trim();
-    if (!topic) { alert("कृपया पहले चैप्टर का नाम लिखें!"); return; }
-    switchTab('chat-tab', document.querySelectorAll('.nav-btn').item(0));
-    let prompt = topic + " के सभी महत्वपूर्ण NEET फॉर्मूले और NCERT बिंदु सही घात (Superscript) के साथ लिखें।";
-    if (type === 'ncert') prompt = topic + " की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।";
-    if (type === 'mcq') prompt = topic + " के 5 संभावित NEET MCQ प्रश्न और उत्तर दें।";
+    let topic = "";
+    let prompt = "";
+    if (type === 'ncert') {
+        topic = document.getElementById("ncertTopic").value.trim();
+        if (!topic) { alert("कृपया पहले चैप्टर का नाम लिखें!"); return; }
+        prompt = topic + " चैप्टर की NCERT किताब की सबसे महत्वपूर्ण छिपी हुई लाइनें (Hidden Lines) पॉइंट्स में बताएं।";
+    } else if (type === 'formula') {
+        topic = document.getElementById("formulaTopic").value.trim();
+        if (!topic) { alert("कृपया पहले चैप्टर या टॉपिक का नाम लिखें!"); return; }
+        prompt = topic + " के सभी महत्वपूर्ण NEET फॉर्मूले और नियम सही घात (Superscript: x², 10⁻¹⁹, H₂O) के साथ एक साथ लिखें।";
+    }
+    switchTab('chatView', document.querySelectorAll('.nav-btn').item(0));
     document.getElementById("question").value = prompt;
     askAI();
 }
@@ -83,20 +94,20 @@ async function saveChat(q, a) {
 async function loadHistory() {
     const list = document.getElementById("historyList");
     if (!list) return;
-    list.innerHTML = "⏳ लोड हो रहा है...";
+    list.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:13px;">⏳ लोड हो रहा है...</p>';
     try {
         const res = await fetch(DB_URL + "/chats?pageSize=20");
         const data = await res.json();
-        if (!data.documents) { list.innerHTML = "अभी कोई हिस्ट्री नहीं है।"; return; }
+        if (!data.documents) { list.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:13px;">अभी कोई हिस्ट्री नहीं है।</p>'; return; }
         list.innerHTML = "";
         data.documents.reverse().forEach(doc => {
             const f = doc.fields;
             const item = document.createElement("div");
             item.style = "background:#1e293b; padding:12px; border-radius:10px; margin-bottom:10px; border:1px solid #334155;";
-            item.innerHTML = '<div style="color:#34d399; font-weight:bold; font-size:13px;">❓ ' + (f.question ? f.question.stringValue : "") + '</div><div style="color:#e2e8f0; font-size:13px; margin-top:4px;">' + (f.answer ? f.answer.stringValue.slice(0, 200) : "") + '...</div>';
+            item.innerHTML = '<div style="color:#34d399; font-weight:bold; font-size:13px;">❓ ' + (f.question ? f.question.stringValue : "") + '</div><div style="color:#e2e8f0; font-size:13px; margin-top:4px; white-space:pre-wrap;">' + (f.answer ? f.answer.stringValue.slice(0, 220) : "") + '...</div>';
             list.appendChild(item);
         });
-    } catch (e) { list.innerHTML = "हिस्ट्री लोड नहीं हो सकी।"; }
+    } catch (e) { list.innerHTML = '<p style="text-align:center; color:#ef4444; font-size:13px;">हिस्ट्री लोड नहीं हो सकी।</p>'; }
 }
 
 function handleImageSelect(event) {
@@ -145,6 +156,8 @@ async function askAI() {
     const q = qInput.value.trim();
     if (!q && !selectedImageBase64) return;
 
+    const modeEl = document.getElementById('mode');
+    const mode = modeEl ? modeEl.value : "NEET Teacher";
     const userText = selectedImageBase64 ? (q ? "🖼️ " + q : "🖼️ [फोटो]") : q;
     addMessage(userText, "user-msg");
     qInput.value = "";
@@ -157,7 +170,7 @@ async function askAI() {
             cachedGeminiKey = keyData.fields.geminiKey.stringValue;
         }
         const p = String.fromCharCode(104,116,116,112,115,58,47,47,103,101,110,101,114,97,116,105,118,101,108,97,110,103,117,97,103,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,118,49,98,101,116,97,47,109,111,100,101,108,115,47,103,101,109,105,110,105,45,51,46,53,45,102,108,97,115,104,45,108,105,116,101,58,103,101,110,101,114,97,116,101,67,111,110,116,101,110,116,63,107,101,121,61);
-        const rules = "You are NEET AI Tutor. Never say Hi/Hello. Use Unicode powers (x², 10⁻¹⁹, H₂O). Reply in " + userLang + ". If asked who made you, reply ONLY: 'मुझे जयपुर के प्रशांत ने बनाया है।' Question: " + (q || "इस फोटो को हल करें।");
+        const rules = "You are NEET AI Tutor (" + mode + "). Never say Hi/Hello. Use Unicode powers (x², 10⁻¹⁹, H₂O). Reply in " + userLang + ". If asked who made you, reply ONLY: 'मुझे जयपुर (राजस्थान) के प्रशांत ने NEET और साइंस के छात्रों की मदद के लिए बनाया है।' Question: " + (q || "इस फोटो को हल करें।");
         
         const parts = new Array({ text: rules });
         if (selectedImageBase64) {
@@ -180,4 +193,3 @@ async function askAI() {
 }
 
 setupWelcome();
-
