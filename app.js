@@ -348,6 +348,34 @@ window.addEventListener('popstate', () => {
 });
 
 document.querySelectorAll('.pro-card, .pro-btn').forEach(el => el.remove());
+function clearHistory() {
+    if (confirm("क्या आप अपनी सारी पुरानी चैट मिटाना चाहते हैं?")) {
+        localStorage.removeItem("neet_chat_sessions");
+        localStorage.removeItem("neet_local_history");
+        currentMessages = [];
+        currentSessionId = Date.now().toString();
+        const box = document.getElementById("chatBox");
+        if (box) {
+            box.innerHTML = '<div id="quickChips" style="display:flex; flex-direction:column; gap:8px; margin:auto 0; padding:10px;">' +
+                '<div style="text-align:center; color:#64748b; font-size:13px; margin-bottom:6px;">✨ तुरंत शुरू करने के लिए नीचे किसी एक पर टैप करें:</div>' +
+                '<button onclick="quickAsk(\'Cell Cycle और Division की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">🧬 Cell Cycle: NCERT की छिपी हुई लाइनें</button>' +
+                '<button onclick="quickAsk(\'Electrostatics के सभी महत्वपूर्ण NEET फॉर्मूले एक साथ लिखें।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">⚡ Electrostatics: सभी NEET फॉर्मूले</button>' +
+                '<button onclick="quickAsk(\'Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">📝 Human Physiology: 5 प्रैक्टिस MCQ</button>' +
+            '</div>';
+        }
+        loadHistory();
+    }
+}
+
+document.querySelectorAll('.pro-card, .pro-btn').forEach(el => el.remove());
+document.querySelectorAll('#settingsModal label').forEach(l => { if (l.innerText.includes('Pro')) l.remove(); });
+document.querySelectorAll('#settingsModal button').forEach(b => { if (b.innerText.includes('सेव करें')) b.innerText = '✖ बंद करें'; });
+const chipsContainer = document.getElementById("quickChips");
+if (chipsContainer) {
+    chipsContainer.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; margin-bottom:6px;">✨ तुरंत शुरू करने के लिए नीचे किसी एक पर टैप करें:</div>' +
+        '<button onclick="quickAsk(\'Cell Cycle और Division की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">🧬 Cell Cycle: NCERT की छिपी हुई लाइनें</button>' +
+        '<button onclick="quickAsk(\'Electrostatics के सभी महत्वपूर्ण NEET फॉर्मूले एक साथ लिखें।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">⚡ Electrostatics: सभी NEET फॉर्मूले</button>' +
+        '<button onclick="quickAsk(\'Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">📝 Human Physiology: 5 प्रैक्टिस MCQ</button>';
+}
 setupWelcome();
 updateStreak();
-document.querySelectorAll('#settingsModal label').forEach(l => { if (l.innerText.includes('Pro')) l.remove(); });
