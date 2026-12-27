@@ -83,34 +83,38 @@ function addMessage(text, className) {
     box.scrollTop = box.scrollHeight;
     return div;
 }
-
-async function saveChat(q, a) {
-    try {
-        await fetch(DB_URL + "/chats", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ fields: { user: { stringValue: currentUser || "Student" }, question: { stringValue: q }, answer: { stringValue: a }, timestamp: { timestampValue: new Date().toISOString() } } })
-        });
-    } catch (e) {}
+function saveChat(q, a) {
+    let chats = JSON.parse(localStorage.getItem("neet_local_history") || "[]");
+    chats.push({ q: q, a: a });
+    if (chats.length > 30) chats.shift();
+    localStorage.setItem("neet_local_history", JSON.stringify(chats));
 }
 
-async function loadHistory() {
+function clearHistory() {
+    if (confirm("क्या आप अपनी सारी चैट हिस्ट्री मिटाना चाहते हैं?")) {
+        localStorage.removeItem("neet_local_history");
+        loadHistory();
+    }
+}
+
+function loadHistory() {
     const list = document.getElementById("historyList");
     if (!list) return;
-    list.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px;">⏳ लोड हो रहा है...</p>';
-    try {
-        const res = await fetch(DB_URL + "/chats?pageSize=20");
-        const data = await res.json();
-        if (!data.documents) { list.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px;">अभी कोई हिस्ट्री नहीं है।</p>'; return; }
-        list.innerHTML = "";
-        data.documents.reverse().forEach(doc => {
-            const f = doc.fields;
-            const item = document.createElement("div");
-            item.className = "smart-card";
-            item.innerHTML = '<div style="color:#047857; font-weight:bold; font-size:13px;">❓ ' + (f.question ? f.question.stringValue : "") + '</div><div style="color:#111b21; font-size:13px; margin-top:4px; white-space:pre-wrap;">' + (f.answer ? f.answer.stringValue.replace(/<[^>]*>/g, '').slice(0, 220) : "") + '...</div>';
-            list.appendChild(item);
-        });
-    } catch (e) { list.innerHTML = '<p style="text-align:center; color:#ef4444; font-size:13px;">हिस्ट्री लोड नहीं हो सकी।</p>'; }
+    let chats = JSON.parse(localStorage.getItem("neet_local_history") || "[]");
+    if (chats.length === 0) {
+        list.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px;">अभी कोई हिस्ट्री नहीं है।</p>';
+        return;
+    }
+    list.innerHTML = '<button onclick="clearHistory()" style="width:100%; margin-bottom:10px; padding:8px; background:#fee2e2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; font-weight:bold; font-size:12px;">🗑️ सारी हिस्ट्री मिटाएं (Clear History)</button>';
+    chats.reverse().forEach(c => {
+        const item = document.createElement("div");
+        item.className = "smart-card";
+        item.innerHTML = '<div style="color:#047857; font-weight:bold; font-size:13px;">❓ ' + c.q + '</div><div style="color:#111b21; font-size:13px; margin-top:4px; white-space:pre-wrap;">' + c.a.replace(/<[^>]*>/g, '').slice(0, 220) + '...</div>';
+        list.appendChild(item);
+    });
+}
+
+    catch (e) { list.innerHTML = '<p style="text-align:center; color:#ef4444; font-size:13px;">हिस्ट्री लोड नहीं हो सकी।</p>'; }
 }
 function handleImageSelect(event) {
     const file = event.target.files.item(0);
@@ -253,6 +257,15 @@ document.addEventListener('touchend', e => {
     if (diffX < 0 && idx < tabs.length - 1) tabs[idx + 1].click();
     if (diffX > 0 && idx > 0) tabs[idx - 1].click();
 }, { passive: true });
+// Phone ka Back button dabane par pehle Chat tab par wapas aaye, direct band na ho
+history.pushState({ tab: 'chatView' }, '');
+window.addEventListener('popstate', () => {
+    const chatTab = document.querySelectorAll('.nav-tab').item(0);
+    if (chatTab && !chatTab.classList.contains('active')) {
+        switchTab('chatView', chatTab);
+        history.pushState({ tab: 'chatView' }, '');
+    }
+});
 
 setupWelcome();
 updateStreak();
