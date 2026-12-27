@@ -300,3 +300,4 @@ window.addEventListener('popstate', () => {
 
 setupWelcome();
 updateStreak();
+document.querySelectorAll('.pro-card, .pro-btn').forEach(el => el.remove());
