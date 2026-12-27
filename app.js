@@ -8,6 +8,8 @@ let userLang = localStorage.getItem("neet_user_lang") || "सरल हिंद
 let cachedGeminiKey = null;
 let selectedImageBase64 = null;
 let selectedImageMime = null;
+let currentSessionId = Date.now().toString();
+let currentMessages = [];
 
 function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
@@ -45,7 +47,7 @@ function switchUser() {
     }
 }
 
- function openSettings() {
+function openSettings() {
     const m = document.getElementById("settingsModal");
     if (m) m.style.display = "flex";
 }
@@ -83,27 +85,58 @@ function runSmartTool(type) {
     askAI();
 }
 
-function addMessage(text, className) {
+function addMessage(text, className, isHTML = false) {
     const chips = document.getElementById("quickChips");
     if (chips) chips.style.display = "none";
     const box = document.getElementById("chatBox");
     const div = document.createElement("div");
     div.className = "msg " + className;
-    div.innerText = text;
+    if (isHTML) div.innerHTML = text;
+    else div.innerText = text;
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
     return div;
 }
 
-function saveChat(q, a) {
-    let chats = JSON.parse(localStorage.getItem("neet_local_history") || "[]");
-    chats.push({ q: q, a: a });
-    if (chats.length > 30) chats.shift();
-    localStorage.setItem("neet_local_history", JSON.stringify(chats));
+function startNewChat() {
+    currentSessionId = Date.now().toString();
+    currentMessages = [];
+    const box = document.getElementById("chatBox");
+    box.innerHTML = '<div style="text-align:center; color:#047857; font-size:13px; margin:auto; padding:20px;">✨ नई चैट शुरू हो गई है! अपना सवाल पूछें या फोटो डालें।</div>';
+    switchTab('chatView', document.querySelectorAll('.nav-tab').item(0));
+}
+
+function saveSession() {
+    if (currentMessages.length === 0) return;
+    let sessions = JSON.parse(localStorage.getItem("neet_chat_sessions") || "[]");
+    const firstUserMsg = currentMessages.find(m => m.role === 'user');
+    const title = firstUserMsg ? firstUserMsg.text.replace("🖼️ ", "").slice(0, 45) : "नई चैट";
+    const idx = sessions.findIndex(s => s.id === currentSessionId);
+    const sessionObj = { id: currentSessionId, title: title, messages: currentMessages, time: new Date().toLocaleDateString('hi-IN') };
+    if (idx > -1) sessions[idx] = sessionObj;
+    else sessions.push(sessionObj);
+    if (sessions.length > 25) sessions.shift();
+    localStorage.setItem("neet_chat_sessions", JSON.stringify(sessions));
+}
+
+function openSession(id) {
+    let sessions = JSON.parse(localStorage.getItem("neet_chat_sessions") || "[]");
+    const s = sessions.find(item => item.id === id);
+    if (!s) return;
+    currentSessionId = s.id;
+    currentMessages = s.messages || [];
+    const box = document.getElementById("chatBox");
+    box.innerHTML = "";
+    currentMessages.forEach(m => {
+        if (m.role === 'user') addMessage(m.text, "user-msg", false);
+        else addMessage(m.html || m.text, "ai-msg", true);
+    });
+    switchTab('chatView', document.querySelectorAll('.nav-tab').item(0));
 }
 
 function clearHistory() {
-    if (confirm("क्या आप अपनी सारी चैट हिस्ट्री मिटाना चाहते हैं?")) {
+    if (confirm("क्या आप अपनी सारी पुरानी चैट मिटाना चाहते हैं?")) {
+        localStorage.removeItem("neet_chat_sessions");
         localStorage.removeItem("neet_local_history");
         loadHistory();
     }
@@ -112,20 +145,32 @@ function clearHistory() {
 function loadHistory() {
     const list = document.getElementById("historyList");
     if (!list) return;
-    let chats = JSON.parse(localStorage.getItem("neet_local_history") || "[]");
-    if (chats.length === 0) {
-        list.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px;">अभी कोई हिस्ट्री नहीं है।</p>';
+    let sessions = JSON.parse(localStorage.getItem("neet_chat_sessions") || "[]");
+    list.innerHTML = '<div style="display:flex; gap:8px; margin-bottom:12px;">' +
+        '<button onclick="startNewChat()" style="flex:1; padding:10px; background:#047857; color:white; border:none; border-radius:8px; font-weight:bold; font-size:13px;">➕ नई चैट शुरू करें</button>' +
+        (sessions.length > 0 ? '<button onclick="clearHistory()" style="padding:10px; background:#fee2e2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; font-weight:bold; font-size:12px;">🗑️ मिटाएं</button>' : '') +
+        '</div>';
+
+    if (sessions.length === 0) {
+        list.innerHTML += '<p style="text-align:center; color:#64748b; font-size:13px;">अभी कोई सेव की गई चैट नहीं है।</p>';
         return;
     }
-    list.innerHTML = '<button onclick="clearHistory()" style="width:100%; margin-bottom:10px; padding:8px; background:#fee2e2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; font-weight:bold; font-size:12px;">🗑️ सारी हिस्ट्री मिटाएं (Clear History)</button>';
-    chats.reverse().forEach(c => {
+    sessions.slice().reverse().forEach(s => {
         const item = document.createElement("div");
         item.className = "smart-card";
-        item.innerHTML = '<div style="color:#047857; font-weight:bold; font-size:13px;">❓ ' + c.q + '</div><div style="color:#111b21; font-size:13px; margin-top:4px; white-space:pre-wrap;">' + c.a.replace(/<[^>]*>/g, '').slice(0, 220) + '...</div>';
+        item.style.cursor = "pointer";
+        item.onclick = () => openSession(s.id);
+        const lastAi = s.messages.slice().reverse().find(m => m.role === 'ai');
+        const preview = lastAi ? lastAi.text.slice(0, 110) + "..." : "";
+        item.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<div style="color:#047857; font-weight:bold; font-size:14px;">💬 ' + s.title + '</div>' +
+            '<span style="font-size:11px; color:#64748b;">' + (s.time || '') + '</span></div>' +
+            '<div style="color:#475569; font-size:12px; margin-top:4px;">' + preview + '</div>' +
+            '<div style="color:#047857; font-size:11px; font-weight:bold; margin-top:6px;">पूरी चैट खोलें और आगे पूछें →</div>';
         list.appendChild(item);
     });
 }
- function handleImageSelect(event) {
+function handleImageSelect(event) {
     const file = event.target.files.item(0);
     if (!file) return;
     const reader = new FileReader();
@@ -175,21 +220,17 @@ function startVoiceInput() {
 }
 
 function formatText(t) {
-    return t
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/\$\$/g, '').replace(/\$/g, '')
-        .replace(/\\Delta/g, 'Δ').replace(/\\times/g, '×').replace(/\\div/g, '÷')
-        .replace(/\\rightarrow/g, '→').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1/$2)')
-        .replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\/g, '')
-        .replace(/^###\s*(.*$)/gim, '<b style="font-size:15px; color:#047857;">$1</b>')
-        .replace(/^##\s*(.*$)/gim, '<b style="font-size:16px; color:#047857;">$1</b>')
-        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
-        .replace(/^\*\s+/gm, '• ')
-        .replace(/^-\s+/gm, '• ')
-        .replace(/---/g, '')
-        .replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^-1/g, '⁻¹').replace(/\^-2/g, '⁻²')
-        .replace(/H2O/g, 'H₂O').replace(/CO2/g, 'CO₂').replace(/O2/g, 'O₂')
-        .trim();
+    let s = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    s = s.replace(/\$\$/g, '').replace(/\$/g, '');
+    s = s.replace(/\\Delta/g, 'Δ').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\rightarrow/g, '→');
+    s = s.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1/$2)').replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\/g, '');
+    s = s.replace(/^###\s*(.*$)/gim, '<b style="font-size:15px; color:#047857;">$1</b>');
+    s = s.replace(/^##\s*(.*$)/gim, '<b style="font-size:16px; color:#047857;">$1</b>');
+    s = s.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+    s = s.replace(/^\*\s+/gm, '• ').replace(/^-\s+/gm, '• ').replace(/---/g, '');
+    s = s.replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^-1/g, '⁻¹').replace(/\^-2/g, '⁻²');
+    s = s.replace(/H2O/g, 'H₂O').replace(/CO2/g, 'CO₂').replace(/O2/g, 'O₂');
+    return s.trim();
 }
 
 async function askAI() {
@@ -197,8 +238,6 @@ async function askAI() {
     const q = qInput.value.trim();
     if (!q && !selectedImageBase64) return;
 
-    const modeEl = document.getElementById('mode');
-    const mode = modeEl ? modeEl.value : "NEET Teacher";
     const userText = selectedImageBase64 ? (q ? "🖼️ " + q : "🖼️ [फोटो]") : q;
     addMessage(userText, "user-msg");
     qInput.value = "";
@@ -211,9 +250,12 @@ async function askAI() {
             cachedGeminiKey = keyData.fields.geminiKey.stringValue;
         }
         const p = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
-        const rules = "You are a smart, empathetic, and crystal-clear Male AI NEET/NCERT Tutor. Always speak in a warm, natural Male tone in " + userLang + " (in Hindi, strictly use masculine verbs like 'बताता हूँ', 'समझाता हूँ', never 'बताती हूँ'). Follow these exact response rules: 1) If user says Hi/Hello, reply warmly in 1 short sentence and ask which NCERT topic or doubt they want to solve today. 2) For study questions, NEVER introduce yourself—start the very first sentence with the core answer in **bold**, keep sentences short, use simple everyday words, and organize details in clean bullet points. 3) Write clean spelling and strictly use textbook Unicode formulas (H₂O, CO₂, H₂SO₄, 10⁻¹⁹, x²). 4) End every study answer with 1 short helpful follow-up question offering next steps (like practice MCQs, short tricks, or related NCERT lines). 5) ONLY if asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।' User message: " + (q || "इस फोटो को हल करें।");
+        const rules = "You are a smart, empathetic, and crystal-clear Male AI NEET/NCERT Tutor. Always speak in a warm, natural Male tone in " + userLang + " (in Hindi, strictly use masculine verbs like 'बताता हूँ', 'समझाता हूँ', never 'बताती हूँ'). Follow these exact response rules: 1) If user says Hi/Hello, reply warmly in 1 short sentence and ask which NCERT topic or doubt they want to solve today. 2) For study questions, NEVER introduce yourself—start the very first sentence with the core answer in **bold**, keep sentences short, use simple everyday words, and organize details in clean bullet points. 3) Write clean spelling and strictly use textbook Unicode formulas (H₂O, CO₂, H₂SO₄, 10⁻¹⁹, x²). 4) End every study answer with 1 short helpful follow-up question offering next steps. 5) ONLY if asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।'";
 
-        const parts = new Array({ text: rules });
+        const fullContext = currentMessages.map(m => (m.role === 'user' ? "Student: " : "Tutor: ") + m.text.slice(0, 500)).join("\n");
+        const fullPrompt = rules + (fullContext ? "\n\nFull conversation history so far (keep all of this in memory when answering):\n" + fullContext : "") + "\n\nCurrent Student message: " + (q || "इस फोटो को हल करें।");
+
+        const parts = new Array({ text: fullPrompt });
         if (selectedImageBase64) {
             parts.push({ inlineData: { mimeType: selectedImageMime, data: selectedImageBase64 } });
             clearImage();
@@ -226,9 +268,13 @@ async function askAI() {
         });
         const data = await res.json();
         if (data.error) { loadingMsg.innerText = "❌ त्रुटि: " + data.error.message; return; }
-        const ans = formatText(data.candidates.at(0).content.parts.at(0).text);
-        loadingMsg.innerHTML = ans;
-        saveChat(userText, ans);
+        const rawText = data.candidates.at(0).content.parts.at(0).text;
+        const ansHtml = formatText(rawText);
+        loadingMsg.innerHTML = ansHtml;
+
+        currentMessages.push({ role: 'user', text: userText });
+        currentMessages.push({ role: 'ai', text: rawText, html: ansHtml });
+        saveSession();
     } catch (err) {
         loadingMsg.innerText = "❌ त्रुटि: " + err.message;
     }
@@ -298,6 +344,6 @@ window.addEventListener('popstate', () => {
     }
 });
 
+document.querySelectorAll('.pro-card, .pro-btn').forEach(el => el.remove());
 setupWelcome();
 updateStreak();
-document.querySelectorAll('.pro-card, .pro-btn').forEach(el => el.remove());
