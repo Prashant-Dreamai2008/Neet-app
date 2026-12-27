@@ -350,3 +350,4 @@ window.addEventListener('popstate', () => {
 document.querySelectorAll('.pro-card, .pro-btn').forEach(el => el.remove());
 setupWelcome();
 updateStreak();
+document.querySelectorAll('#settingsModal label').forEach(l => { if (l.innerText.includes('Pro')) l.remove(); });
