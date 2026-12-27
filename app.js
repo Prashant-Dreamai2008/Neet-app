@@ -154,6 +154,10 @@ function startVoiceInput() {
 function formatText(t) {
     return t
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\$\$/g, '').replace(/\$/g, '')
+        .replace(/\\Delta/g, 'Δ').replace(/\\times/g, '×').replace(/\\div/g, '÷')
+        .replace(/\\rightarrow/g, '→').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1/$2)')
+        .replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\/g, '')
         .replace(/^###\s*(.*$)/gim, '<b style="font-size:15px; color:#047857;">$1</b>')
         .replace(/^##\s*(.*$)/gim, '<b style="font-size:16px; color:#047857;">$1</b>')
         .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
