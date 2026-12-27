@@ -170,6 +170,7 @@ function loadHistory() {
         list.appendChild(item);
     });
 }
+
 function handleImageSelect(event) {
     const file = event.target.files.item(0);
     if (!file) return;
@@ -238,6 +239,8 @@ async function askAI() {
     const q = qInput.value.trim();
     if (!q && !selectedImageBase64) return;
 
+    const modeEl = document.getElementById('mode');
+    const selectedMode = modeEl ? modeEl.value : "सवाल का आसान हल (Doubt Solver)";
     const userText = selectedImageBase64 ? (q ? "🖼️ " + q : "🖼️ [फोटो]") : q;
     addMessage(userText, "user-msg");
     qInput.value = "";
@@ -250,7 +253,7 @@ async function askAI() {
             cachedGeminiKey = keyData.fields.geminiKey.stringValue;
         }
         const p = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
-        const rules = "You are a smart, empathetic, and crystal-clear Male AI NEET/NCERT Tutor. Always speak in a warm, natural Male tone in " + userLang + " (in Hindi, strictly use masculine verbs like 'बताता हूँ', 'समझाता हूँ', never 'बताती हूँ'). Follow these exact response rules: 1) If user says Hi/Hello, reply warmly in 1 short sentence and ask which NCERT topic or doubt they want to solve today. 2) For study questions, NEVER introduce yourself—start the very first sentence with the core answer in **bold**, keep sentences short, use simple everyday words, and organize details in clean bullet points. 3) Write clean spelling and strictly use textbook Unicode formulas (H₂O, CO₂, H₂SO₄, 10⁻¹⁹, x²). 4) End every study answer with 1 short helpful follow-up question offering next steps. 5) ONLY if asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।'";
+        const rules = "You are a smart, empathetic, and crystal-clear Male AI NEET/NCERT Tutor. Always speak in a warm, natural Male tone in " + userLang + " (in Hindi, strictly use masculine verbs like 'बताता हूँ', 'समझाता हूँ', never 'बताती हूँ'). Selected Mode: [" + selectedMode + "]. Follow these strict rules: 1) If user says Hi/Hello, reply warmly in 1 short sentence and ask which NCERT topic or doubt they want to solve today. 2) If Selected Mode is MCQ OR user asks for MCQs/questions/quiz, DO NOT write theory—immediately give 5 numbered NEET-level MCQs with 4 options (A, B, C, D), followed by the Answer Key with 1-line NCERT explanation (if subject/class is unspecified, default to NCERT Class 11 Biology Chapter 1 and mention it). 3) If Selected Mode is Short Notes OR user asks for notes/revision/summary, give crisp NCERT exam-focused bullet points only. 4) If user asks for tricks/mnemonics, give easy memory tricks. 5) For normal doubts/numericals, NEVER introduce yourself—start the first sentence with the core answer in **bold**, show step-by-step formula if numerical, keep sentences short, and use clean spelling with textbook Unicode formulas (H₂O, CO₂, H₂SO₄, 10⁻¹⁹, x²). 6) End every study answer with 1 short helpful follow-up question. 7) ONLY if asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।'";
 
         const fullContext = currentMessages.map(m => (m.role === 'user' ? "Student: " : "Tutor: ") + m.text.slice(0, 500)).join("\n");
         const fullPrompt = rules + (fullContext ? "\n\nFull conversation history so far (keep all of this in memory when answering):\n" + fullContext : "") + "\n\nCurrent Student message: " + (q || "इस फोटो को हल करें।");
