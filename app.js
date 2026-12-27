@@ -45,8 +45,19 @@ function switchUser() {
     }
 }
 
-function openSettings() { document.getElementById("settingsModal").style.display = "flex"; }
-function closeSettings() { document.getElementById("settingsModal").style.display = "none"; }
+ function openSettings() {
+    const m = document.getElementById("settingsModal");
+    if (m) m.style.display = "flex";
+}
+function closeSettings() {
+    const m = document.getElementById("settingsModal");
+    if (m) m.style.display = "none";
+}
+window.onclick = function(e) {
+    const m = document.getElementById("settingsModal");
+    if (e.target === m) closeSettings();
+};
+
 function saveSettings() {
     const sel = document.getElementById("langSetting");
     if (sel) {
@@ -262,6 +273,12 @@ document.addEventListener('touchend', e => {
 
 history.pushState({ tab: 'chatView' }, '');
 window.addEventListener('popstate', () => {
+    const m = document.getElementById("settingsModal");
+    if (m && m.style.display === "flex") {
+        closeSettings();
+        history.pushState({ tab: 'chatView' }, '');
+        return;
+    }
     const chatTab = document.querySelectorAll('.nav-tab').item(0);
     if (chatTab && !chatTab.classList.contains('active')) {
         switchTab('chatView', chatTab);
