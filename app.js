@@ -83,6 +83,7 @@ function addMessage(text, className) {
     box.scrollTop = box.scrollHeight;
     return div;
 }
+
 function saveChat(q, a) {
     let chats = JSON.parse(localStorage.getItem("neet_local_history") || "[]");
     chats.push({ q: q, a: a });
@@ -112,9 +113,6 @@ function loadHistory() {
         item.innerHTML = '<div style="color:#047857; font-weight:bold; font-size:13px;">❓ ' + c.q + '</div><div style="color:#111b21; font-size:13px; margin-top:4px; white-space:pre-wrap;">' + c.a.replace(/<[^>]*>/g, '').slice(0, 220) + '...</div>';
         list.appendChild(item);
     });
-}
-
-    catch (e) { list.innerHTML = '<p style="text-align:center; color:#ef4444; font-size:13px;">हिस्ट्री लोड नहीं हो सकी।</p>'; }
 }
 function handleImageSelect(event) {
     const file = event.target.files.item(0);
@@ -187,7 +185,7 @@ async function askAI() {
         }
         const p = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
         const rules = "You are a smart, friendly AI assistant and NEET/NCERT Tutor. Talk naturally like a helpful friend in " + userLang + ". If the user just says Hi, Hello, or chats casually, reply warmly and naturally like a real human/friend. If they ask a study/NEET/science question, explain clearly according to NCERT using Unicode powers (x², 10⁻¹⁹, H₂O). ONLY if specifically asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।' User message: " + (q || "इस फोटो को हल करें।");
-
+        
         const parts = new Array({ text: rules });
         if (selectedImageBase64) {
             parts.push({ inlineData: { mimeType: selectedImageMime, data: selectedImageBase64 } });
@@ -257,7 +255,7 @@ document.addEventListener('touchend', e => {
     if (diffX < 0 && idx < tabs.length - 1) tabs[idx + 1].click();
     if (diffX > 0 && idx > 0) tabs[idx - 1].click();
 }, { passive: true });
-// Phone ka Back button dabane par pehle Chat tab par wapas aaye, direct band na ho
+
 history.pushState({ tab: 'chatView' }, '');
 window.addEventListener('popstate', () => {
     const chatTab = document.querySelectorAll('.nav-tab').item(0);
