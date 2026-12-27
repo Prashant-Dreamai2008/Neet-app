@@ -125,15 +125,27 @@ function loadHistory() {
         list.appendChild(item);
     });
 }
-function handleImageSelect(event) {
+ function handleImageSelect(event) {
     const file = event.target.files.item(0);
     if (!file) return;
-    selectedImageMime = file.type;
     const reader = new FileReader();
     reader.onload = function(e) {
-        selectedImageBase64 = e.target.result.split(",").at(1);
-        document.getElementById("imgPreviewBox").style.display = "flex";
-        document.getElementById("imgNameText").innerText = "🖼️ फोटो तैयार है";
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement("canvas");
+            const maxW = 900;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressedData = canvas.toDataURL("image/jpeg", 0.7);
+            selectedImageMime = "image/jpeg";
+            selectedImageBase64 = compressedData.split(",").at(1);
+            document.getElementById("imgPreviewBox").style.display = "flex";
+            document.getElementById("imgNameText").innerText = "🖼️ फोटो तैयार है";
+        };
+        img.src = e.target.result;
     };
     reader.readAsDataURL(file);
 }
@@ -199,8 +211,8 @@ async function askAI() {
             cachedGeminiKey = keyData.fields.geminiKey.stringValue;
         }
         const p = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
-        const rules = "You are a smart, friendly AI assistant and NEET/NCERT Tutor. Talk naturally like a helpful friend in " + userLang + ". If the user just says Hi, Hello, or chats casually, reply warmly and naturally like a real human/friend. If they ask a study/NEET/science question, explain clearly according to NCERT using Unicode powers (x², 10⁻¹⁹, H₂O). ONLY if specifically asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।' User message: " + (q || "इस फोटो को हल करें।");
-        
+        const rules = "You are a smart, friendly Male NEET/NCERT Tutor. Always speak in a respectful, warm Male tone in " + userLang + " (in Hindi, always use masculine verbs like 'बताता हूँ', 'समझाता हूँ', never 'बताती हूँ'). Write clean, accurate spelling without missing letters. For all science and chemistry formulas, strictly use proper Unicode subscripts and superscripts like a textbook (e.g., H₂O, CO₂, H₂SO₄, CH₄, Na⁺, Cl⁻, 10⁻¹⁹, x²). ONLY if specifically asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।' User message: " + (q || "इस फोटो को हल करें।");
+
         const parts = new Array({ text: rules });
         if (selectedImageBase64) {
             parts.push({ inlineData: { mimeType: selectedImageMime, data: selectedImageBase64 } });
