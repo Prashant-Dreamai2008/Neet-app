@@ -5,11 +5,33 @@ const DB_URL = "https://" + DB_HOST + "/v1/projects/" + PROJECT_ID + "/databases
 
 let currentUser = localStorage.getItem("neet_user_name") || "";
 let userLang = localStorage.getItem("neet_user_lang") || "सरल हिंदी (Hindi)";
-let cachedGeminiKey = null;
+let cachedGeminiKey = localStorage.getItem("neet_cached_key") || null;
 let selectedImageBase64 = null;
 let selectedImageMime = null;
 let currentSessionId = Date.now().toString();
 let currentMessages = [];
+
+function fetchWithTimeout(url, options = {}, timeout = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+function trackStats(type) {
+    if (!navigator.onLine) return;
+    fetch("https://" + DB_HOST + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents:commit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            writes: [{
+                transform: {
+                    document: "projects/" + PROJECT_ID + "/databases/(default)/documents/stats/live",
+                    fieldTransforms: [{ fieldPath: type, increment: { integerValue: "1" } }]
+                }
+            }]
+        })
+    }).catch(() => {});
+}
 
 function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
@@ -23,10 +45,29 @@ function switchTab(tabId, btn) {
 function setupWelcome() {
     const box = document.getElementById("welcomeSection");
     if (!box) return;
+    box.textContent = "";
     if (currentUser) {
-        box.innerHTML = '<div>स्वागत है, <b>' + currentUser + '</b>! 🎯</div><button class="change-btn" onclick="switchUser()">नाम बदलें</button>';
+        const d = document.createElement("div");
+        d.textContent = "स्वागत है, " + currentUser + "! 🎯";
+        d.style.fontWeight = "bold";
+        const b = document.createElement("button");
+        b.className = "change-btn";
+        b.textContent = "नाम बदलें";
+        b.onclick = switchUser;
+        box.append(d, b);
     } else {
-        box.innerHTML = '<div style="display:flex; gap:6px; width:100%;"><input type="text" id="nameInput" placeholder="अपना नाम लिखें..." style="flex:1; padding:6px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc; color:#111b21;"><button onclick="saveName()" style="background:#047857; color:white; border:none; border-radius:6px; padding:6px 12px; font-weight:bold;">सेव</button></div>';
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "display:flex; gap:6px; width:100%;";
+        const inp = document.createElement("input");
+        inp.id = "nameInput";
+        inp.placeholder = "अपना नाम लिखें...";
+        inp.style.cssText = "flex:1; padding:6px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc; color:#111b21;";
+        const btn = document.createElement("button");
+        btn.textContent = "सेव";
+        btn.style.cssText = "background:#047857; color:white; border:none; border-radius:6px; padding:6px 12px; font-weight:bold;";
+        btn.onclick = saveName;
+        wrap.append(inp, btn);
+        box.appendChild(wrap);
     }
 }
 
@@ -67,7 +108,6 @@ function saveSettings() {
         localStorage.setItem("neet_user_lang", userLang);
     }
 }
-
 function runSmartTool(type) {
     let topic = "";
     let prompt = "";
@@ -102,7 +142,11 @@ function startNewChat() {
     currentSessionId = Date.now().toString();
     currentMessages = [];
     const box = document.getElementById("chatBox");
-    box.innerHTML = '<div style="text-align:center; color:#047857; font-size:13px; margin:auto; padding:20px;">✨ नई चैट शुरू हो गई है! अपना सवाल पूछें या फोटो डालें।</div>';
+    box.textContent = "";
+    const msg = document.createElement("div");
+    msg.style.cssText = "text-align:center; color:#047857; font-size:13px; margin:auto; padding:20px;";
+    msg.textContent = "✨ नई चैट शुरू हो गई है! अपना सवाल पूछें या फोटो डालें।";
+    box.appendChild(msg);
     switchTab('chatView', document.querySelectorAll('.nav-tab').item(0));
 }
 
@@ -126,7 +170,7 @@ function openSession(id) {
     currentSessionId = s.id;
     currentMessages = s.messages || [];
     const box = document.getElementById("chatBox");
-    box.innerHTML = "";
+    box.textContent = "";
     currentMessages.forEach(m => {
         if (m.role === 'user') addMessage(m.text, "user-msg", false);
         else addMessage(m.html || m.text, "ai-msg", true);
@@ -138,6 +182,9 @@ function clearHistory() {
     if (confirm("क्या आप अपनी सारी पुरानी चैट मिटाना चाहते हैं?")) {
         localStorage.removeItem("neet_chat_sessions");
         localStorage.removeItem("neet_local_history");
+        currentMessages = [];
+        currentSessionId = Date.now().toString();
+        renderDefaultChips();
         loadHistory();
     }
 }
@@ -145,28 +192,60 @@ function clearHistory() {
 function loadHistory() {
     const list = document.getElementById("historyList");
     if (!list) return;
+    list.textContent = "";
     let sessions = JSON.parse(localStorage.getItem("neet_chat_sessions") || "[]");
-    list.innerHTML = '<div style="display:flex; gap:8px; margin-bottom:12px;">' +
-        '<button onclick="startNewChat()" style="flex:1; padding:10px; background:#047857; color:white; border:none; border-radius:8px; font-weight:bold; font-size:13px;">➕ नई चैट शुरू करें</button>' +
-        (sessions.length > 0 ? '<button onclick="clearHistory()" style="padding:10px; background:#fee2e2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; font-weight:bold; font-size:12px;">🗑️ मिटाएं</button>' : '') +
-        '</div>';
+
+    const topRow = document.createElement("div");
+    topRow.style.cssText = "display:flex; gap:8px; margin-bottom:12px;";
+    const newBtn = document.createElement("button");
+    newBtn.textContent = "➕ नई चैट शुरू करें";
+    newBtn.style.cssText = "flex:1; padding:10px; background:#047857; color:white; border:none; border-radius:8px; font-weight:bold; font-size:13px;";
+    newBtn.onclick = startNewChat;
+    topRow.appendChild(newBtn);
+
+    if (sessions.length > 0) {
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "🗑️ मिटाएं";
+        delBtn.style.cssText = "padding:10px; background:#fee2e2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; font-weight:bold; font-size:12px;";
+        delBtn.onclick = clearHistory;
+        topRow.appendChild(delBtn);
+    }
+    list.appendChild(topRow);
 
     if (sessions.length === 0) {
-        list.innerHTML += '<p style="text-align:center; color:#64748b; font-size:13px;">अभी कोई सेव की गई चैट नहीं है।</p>';
+        const emptyP = document.createElement("p");
+        emptyP.style.cssText = "text-align:center; color:#64748b; font-size:13px;";
+        emptyP.textContent = "अभी कोई सेव की गई चैट नहीं है।";
+        list.appendChild(emptyP);
         return;
     }
+
     sessions.slice().reverse().forEach(s => {
         const item = document.createElement("div");
         item.className = "smart-card";
         item.style.cursor = "pointer";
         item.onclick = () => openSession(s.id);
+
+        const head = document.createElement("div");
+        head.style.cssText = "display:flex; justify-content:space-between; align-items:center;";
+        const titleDiv = document.createElement("div");
+        titleDiv.style.cssText = "color:#047857; font-weight:bold; font-size:14px;";
+        titleDiv.textContent = "💬 " + s.title;
+        const timeSpan = document.createElement("span");
+        timeSpan.style.cssText = "font-size:11px; color:#64748b;";
+        timeSpan.textContent = s.time || "";
+        head.append(titleDiv, timeSpan);
+
         const lastAi = s.messages.slice().reverse().find(m => m.role === 'ai');
-        const preview = lastAi ? lastAi.text.slice(0, 110) + "..." : "";
-        item.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-            '<div style="color:#047857; font-weight:bold; font-size:14px;">💬 ' + s.title + '</div>' +
-            '<span style="font-size:11px; color:#64748b;">' + (s.time || '') + '</span></div>' +
-            '<div style="color:#475569; font-size:12px; margin-top:4px;">' + preview + '</div>' +
-            '<div style="color:#047857; font-size:11px; font-weight:bold; margin-top:6px;">पूरी चैट खोलें और आगे पूछें →</div>';
+        const prevDiv = document.createElement("div");
+        prevDiv.style.cssText = "color:#475569; font-size:12px; margin-top:4px;";
+        prevDiv.textContent = lastAi ? lastAi.text.slice(0, 110) + "..." : "";
+
+        const linkDiv = document.createElement("div");
+        linkDiv.style.cssText = "color:#047857; font-size:11px; font-weight:bold; margin-top:6px;";
+        linkDiv.textContent = "पूरी चैट खोलें और आगे पूछें →";
+
+        item.append(head, prevDiv, linkDiv);
         list.appendChild(item);
     });
 }
@@ -210,13 +289,23 @@ function startVoiceInput() {
     if (!SpeechRecognition) { qInput.focus(); return; }
     const recognition = new SpeechRecognition();
     recognition.lang = "hi-IN";
+    const oldPlaceholder = qInput.placeholder;
     micBtn.style.background = "#ef4444";
+    qInput.placeholder = "🎙️ सुन रहा हूँ... बोलिए (रुकने पर अपने आप भेज देगा)";
     recognition.onresult = function(event) {
         qInput.value = event.results.item(0).item(0).transcript;
         micBtn.style.background = "#1e293b";
+        qInput.placeholder = oldPlaceholder;
         askAI();
     };
-    recognition.onend = function() { micBtn.style.background = "#1e293b"; };
+    recognition.onerror = function() {
+        micBtn.style.background = "#1e293b";
+        qInput.placeholder = oldPlaceholder;
+    };
+    recognition.onend = function() {
+        micBtn.style.background = "#1e293b";
+        qInput.placeholder = oldPlaceholder;
+    };
     recognition.start();
 }
 
@@ -239,6 +328,11 @@ async function askAI() {
     const q = qInput.value.trim();
     if (!q && !selectedImageBase64) return;
 
+    if (!navigator.onLine) {
+        addMessage("📴 आप अभी ऑफलाइन हैं। आप ऊपर से अपनी पुरानी चैट और हिस्ट्री देख सकते हैं—नया सवाल पूछने के लिए कृपया इंटरनेट चालू करें।", "ai-msg");
+        return;
+    }
+
     const modeEl = document.getElementById('mode');
     const selectedMode = modeEl ? modeEl.value : "सवाल का आसान हल (Doubt Solver)";
     const userText = selectedImageBase64 ? (q ? "🖼️ " + q : "🖼️ [फोटो]") : q;
@@ -248,9 +342,10 @@ async function askAI() {
 
     try {
         if (!cachedGeminiKey) {
-            const keyRes = await fetch(DB_URL + "/config/secret");
+            const keyRes = await fetchWithTimeout(DB_URL + "/config/secret", {}, 8000);
             const keyData = await keyRes.json();
             cachedGeminiKey = keyData.fields.geminiKey.stringValue;
+            localStorage.setItem("neet_cached_key", cachedGeminiKey);
         }
         const p = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
         const rules = "You are a smart, friendly young Male AI NEET/NCERT Tutor (around 20 years old). Always speak in a respectful, peer-like friendly tone in " + userLang + " (in Hindi, strictly use masculine verbs like 'बताता हूँ', 'समझाता हूँ', and NEVER call the user 'beta', 'bacche', or 'child'—address them respectfully as 'आप' or 'दोस्त'). Selected Mode: [" + selectedMode + "]. Follow these strict rules: 1) If user says Hi/Hello, reply warmly in 1 short sentence and ask which NCERT topic or doubt they want to solve today. 2) If Selected Mode is MCQ OR user asks for MCQs/questions/quiz, DO NOT write theory—immediately give 5 numbered NEET-level MCQs with 4 options (A, B, C, D), followed by the Answer Key with 1-line NCERT explanation (if subject/class is unspecified, default to NCERT Class 11 Biology Chapter 1 and mention it). 3) If Selected Mode is Short Notes OR user asks for notes/revision/summary, give crisp NCERT exam-focused bullet points only. 4) If user asks for tricks/mnemonics, give easy memory tricks. 5) For normal doubts/numericals, NEVER introduce yourself—start the first sentence with the core answer in **bold**, show step-by-step formula if numerical, keep sentences short, and use clean spelling with textbook Unicode formulas (H₂O, CO₂, H₂SO₄, 10⁻¹⁹, x²). 6) End every study answer with 1 short helpful follow-up question. 7) ONLY if asked 'who made you' or 'kisne banaya', reply: 'मुझे जयपुर के प्रशांत ने बनाया है।'";
@@ -264,11 +359,11 @@ async function askAI() {
             clearImage();
         }
 
-        const res = await fetch(p + cachedGeminiKey, {
+        const res = await fetchWithTimeout(p + cachedGeminiKey, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ contents: new Array({ role: "user", parts: parts }), generationConfig: { temperature: 0.2 } })
-        });
+        }, 15000);
         const data = await res.json();
         if (data.error) { loadingMsg.innerText = "❌ त्रुटि: " + data.error.message; return; }
         const rawText = data.candidates.at(0).content.parts.at(0).text;
@@ -278,14 +373,37 @@ async function askAI() {
         currentMessages.push({ role: 'user', text: userText });
         currentMessages.push({ role: 'ai', text: rawText, html: ansHtml });
         saveSession();
+        trackStats("questions");
     } catch (err) {
-        loadingMsg.innerText = "❌ त्रुटि: " + err.message;
+        if (err.name === "AbortError") {
+            loadingMsg.innerText = "🐢 इंटरनेट बहुत धीमा (3G/कमज़ोर सिग्नल) है। कृपया थोड़ा इंतज़ार करके दोबारा भेजें।";
+        } else {
+            loadingMsg.innerText = "❌ कनेक्शन त्रुटि: कृपया इंटरनेट चेक करके दोबारा प्रयास करें।";
+        }
     }
 }
-
 function quickAsk(text) {
     document.getElementById("question").value = text;
     askAI();
+}
+
+function sendFeedback() {
+    const msg = prompt("ऐप में क्या कमी लगी या आप क्या नया जुड़वाना चाहते हैं? यहाँ लिखें:");
+    if (!msg || !msg.trim()) return;
+    if (navigator.onLine) {
+        fetch(DB_URL + "/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                fields: {
+                    user: { stringValue: currentUser || "Student" },
+                    message: { stringValue: msg.trim() },
+                    time: { stringValue: new Date().toLocaleString('hi-IN') }
+                }
+            })
+        }).catch(() => {});
+    }
+    alert("✅ धन्यवाद! आपका सुझाव सीधे ऐप निर्माता (प्रशांत) तक पहुँच गया है।");
 }
 
 function updateStreak() {
@@ -300,7 +418,19 @@ function updateStreak() {
     }
     const daysLeft = Math.max(0, Math.ceil((new Date("2027-05-02") - new Date()) / 86400000));
     const tag = document.getElementById("activeUserTag");
-    if (tag) tag.innerHTML = '🔥 ' + streak + 'd • ⏳ ' + daysLeft + ' दिन बाकी • <span onclick="shareApp()" style="color:#047857; font-weight:bold; text-decoration:underline; cursor:pointer;">Share</span>';
+    if (tag) {
+        tag.textContent = "🔥 " + streak + "d • ⏳ " + daysLeft + " दिन • ";
+        const sh = document.createElement("span");
+        sh.textContent = "Share";
+        sh.style.cssText = "color:#047857; font-weight:bold; text-decoration:underline; cursor:pointer;";
+        sh.onclick = shareApp;
+        const sep = document.createTextNode(" • ");
+        const fb = document.createElement("span");
+        fb.textContent = "💬 सुझाव दें";
+        fb.style.cssText = "color:#0369a1; font-weight:bold; text-decoration:underline; cursor:pointer;";
+        fb.onclick = sendFeedback;
+        tag.append(sh, sep, fb);
+    }
 }
 
 function shareApp() {
@@ -347,35 +477,38 @@ window.addEventListener('popstate', () => {
     }
 });
 
-document.querySelectorAll('.pro-card, .pro-btn').forEach(el => el.remove());
-function clearHistory() {
-    if (confirm("क्या आप अपनी सारी पुरानी चैट मिटाना चाहते हैं?")) {
-        localStorage.removeItem("neet_chat_sessions");
-        localStorage.removeItem("neet_local_history");
-        currentMessages = [];
-        currentSessionId = Date.now().toString();
-        const box = document.getElementById("chatBox");
-        if (box) {
-            box.innerHTML = '<div id="quickChips" style="display:flex; flex-direction:column; gap:8px; margin:auto 0; padding:10px;">' +
-                '<div style="text-align:center; color:#64748b; font-size:13px; margin-bottom:6px;">✨ तुरंत शुरू करने के लिए नीचे किसी एक पर टैप करें:</div>' +
-                '<button onclick="quickAsk(\'Cell Cycle और Division की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">🧬 Cell Cycle: NCERT की छिपी हुई लाइनें</button>' +
-                '<button onclick="quickAsk(\'Electrostatics के सभी महत्वपूर्ण NEET फॉर्मूले एक साथ लिखें।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">⚡ Electrostatics: सभी NEET फॉर्मूले</button>' +
-                '<button onclick="quickAsk(\'Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">📝 Human Physiology: 5 प्रैक्टिस MCQ</button>' +
-            '</div>';
-        }
-        loadHistory();
-    }
+function renderDefaultChips() {
+    const box = document.getElementById("chatBox");
+    if (!box) return;
+    box.textContent = "";
+    const wrap = document.createElement("div");
+    wrap.id = "quickChips";
+    wrap.style.cssText = "display:flex; flex-direction:column; gap:8px; margin:auto 0; padding:10px;";
+
+    const head = document.createElement("div");
+    head.style.cssText = "text-align:center; color:#64748b; font-size:13px; margin-bottom:6px;";
+    head.textContent = "✨ तुरंत शुरू करने के लिए नीचे किसी एक पर टैप करें:";
+    wrap.appendChild(head);
+
+    const items = [
+        ["🧬 Cell Cycle: NCERT की छिपी हुई लाइनें", "Cell Cycle और Division की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।"],
+        ["⚡ Electrostatics: सभी NEET फॉर्मूले", "Electrostatics के सभी महत्वपूर्ण NEET फॉर्मूले एक साथ लिखें।"],
+        ["📝 Human Physiology: 5 प्रैक्टिस MCQ", "Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।"]
+    ];
+    items.forEach(([label, promptText]) => {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.style.cssText = "background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;";
+        b.onclick = () => quickAsk(promptText);
+        wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
 }
 
 document.querySelectorAll('.pro-card, .pro-btn').forEach(el => el.remove());
 document.querySelectorAll('#settingsModal label').forEach(l => { if (l.innerText.includes('Pro')) l.remove(); });
 document.querySelectorAll('#settingsModal button').forEach(b => { if (b.innerText.includes('सेव करें')) b.innerText = '✖ बंद करें'; });
-const chipsContainer = document.getElementById("quickChips");
-if (chipsContainer) {
-    chipsContainer.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; margin-bottom:6px;">✨ तुरंत शुरू करने के लिए नीचे किसी एक पर टैप करें:</div>' +
-        '<button onclick="quickAsk(\'Cell Cycle और Division की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">🧬 Cell Cycle: NCERT की छिपी हुई लाइनें</button>' +
-        '<button onclick="quickAsk(\'Electrostatics के सभी महत्वपूर्ण NEET फॉर्मूले एक साथ लिखें।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">⚡ Electrostatics: सभी NEET फॉर्मूले</button>' +
-        '<button onclick="quickAsk(\'Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।\')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">📝 Human Physiology: 5 प्रैक्टिस MCQ</button>';
-}
+if (document.getElementById("quickChips")) renderDefaultChips();
 setupWelcome();
 updateStreak();
+trackStats("opens");
