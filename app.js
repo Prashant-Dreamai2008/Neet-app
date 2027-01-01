@@ -131,8 +131,28 @@ function addMessage(text, className, isHTML = false) {
     const box = document.getElementById("chatBox");
     const div = document.createElement("div");
     div.className = "msg " + className;
-    if (isHTML) div.innerHTML = text;
-    else div.innerText = text;
+    if (isHTML) {
+        div.innerHTML = text;
+    } else {
+        const span = document.createElement("div");
+        span.innerText = text;
+        div.appendChild(span);
+        if (className === "user-msg" && !text.startsWith("🖼️ [फोटो]")) {
+            const cleanText = text.replace(/^🖼️\s*/, "");
+            const actions = document.createElement("div");
+            actions.style.cssText = "display:flex; gap:10px; justify-content:flex-end; margin-top:5px; font-size:11px; opacity:0.85;";
+            const editBtn = document.createElement("span");
+            editBtn.textContent = "✏️ एडिट";
+            editBtn.style.cursor = "pointer";
+            editBtn.onclick = () => { const qIn = document.getElementById("question"); qIn.value = cleanText; qIn.focus(); };
+            const retryBtn = document.createElement("span");
+            retryBtn.textContent = "🔄 दोबारा भेजें";
+            retryBtn.style.cursor = "pointer";
+            retryBtn.onclick = () => { document.getElementById("question").value = cleanText; askAI(); };
+            actions.append(editBtn, retryBtn);
+            div.appendChild(actions);
+        }
+    }
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
     return div;
