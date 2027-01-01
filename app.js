@@ -535,8 +535,4 @@ setupWelcome();
 updateStreak();
 trackStats("opens");
 
-const splash = document.createElement("div");
-splash.style.cssText = "position:fixed; inset:0; background:#ffffff; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:60px 0 44px; font-family:system-ui,sans-serif; transition:opacity 0.4s ease;";
-splash.innerHTML = '<div></div><div style="width:94px; height:94px; border-radius:26px; overflow:hidden; box-shadow:0 16px 34px rgba(0,0,0,0.14);"><img src="Neet_icon.jpg" style="width:100%; height:100%; object-fit:cover;"/></div><div style="display:flex; flex-direction:column; align-items:center; gap:6px;"><span style="font-size:13px; color:#64748b; font-weight:600; letter-spacing:0.6px;">from</span><div style="display:flex; align-items:center; gap:9px;"><svg width="32" height="32" viewBox="0 0 100 100" fill="none"><defs><linearGradient id="metaD" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse"><stop stop-color="#059669"/><stop offset="0.55" stop-color="#10b981"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs><path d="M26 20H50C70 20 82 32 82 50C82 68 70 80 50 80H26C21 80 18 77 18 72V28C18 23 21 20 26 20Z" stroke="url(#metaD)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 36H48C58 36 64 41.5 64 50C64 58.5 58 64 48 64H36" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/></svg><span style="color:#0f172a; font-weight:900; font-size:22px; letter-spacing:0.6px;">Dream<span style="color:#059669;">AI</span></span></div></div>';
-document.body.appendChild(splash);
-setTimeout(() => { splash.style.opacity = "0"; setTimeout(() => splash.remove(), 400); }, 2000);
+ 
