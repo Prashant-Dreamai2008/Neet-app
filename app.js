@@ -314,12 +314,14 @@ function formatText(t) {
     s = s.replace(/\$\$/g, '').replace(/\$/g, '');
     s = s.replace(/\\Delta/g, 'Δ').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\rightarrow/g, '→');
     s = s.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1/$2)').replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\/g, '');
-    s = s.replace(/^###\s*(.*$)/gim, '<b style="font-size:15px; color:#047857;">$1</b>');
-    s = s.replace(/^##\s*(.*$)/gim, '<b style="font-size:16px; color:#047857;">$1</b>');
-    s = s.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+    s = s.replace(/^###\s*(.*$)/gim, '<div style="font-size:15px; font-weight:800; color:#047857; margin:8px 0 4px;">$1</div>');
+    s = s.replace(/^##\s*(.*$)/gim, '<div style="font-size:16px; font-weight:800; color:#064e3b; margin:10px 0 4px;">$1</div>');
+    s = s.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#0f172a; font-weight:800;">$1</strong>');
     s = s.replace(/^\*\s+/gm, '• ').replace(/^-\s+/gm, '• ').replace(/---/g, '');
-    s = s.replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\^-1/g, '⁻¹').replace(/\^-2/g, '⁻²');
-    s = s.replace(/H2O/g, 'H₂O').replace(/CO2/g, 'CO₂').replace(/O2/g, 'O₂');
+    const sup = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺'};
+    const sub = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+    s = s.replace(/\^([+-]?\d+)/g, (_, m) => m.split('').map(c => sup[c] || c).join(''));
+    s = s.replace(/([A-Za-z\)])(\d+)/g, (_, p1, p2) => p1 + p2.split('').map(c => sub[c] || c).join(''));
     return s.trim();
 }
 
