@@ -534,9 +534,9 @@ if (document.getElementById("quickChips")) renderDefaultChips();
 setupWelcome();
 updateStreak();
 trackStats("opens");
- const brand = document.createElement("div");
-brand.style.cssText = "width:100%; display:flex; align-items:center; justify-content:center; gap:7px; padding:4px 0 6px; font-family:system-ui,sans-serif; font-size:11px; color:#64748b; font-weight:600; letter-spacing:0.4px; flex-basis:100%;";
-brand.innerHTML = '<span>from</span><svg width="20" height="20" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="daiCyber" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#0f172a"/><stop offset="0.6" stop-color="#065f46"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="8" fill="url(#daiCyber)"/><path d="M10 9H15.5C19.8 9 22.5 11.8 22.5 16C22.5 20.2 19.8 23 15.5 23H10V9Z" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 23L23 9" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/><circle cx="15.5" cy="16" r="2.3" fill="#ffffff"/></svg><span style="color:#0f172a; font-weight:900; font-size:14px; letter-spacing:0.6px;">Dream<span style="color:#059669;">AI</span></span>';
-const targetBox = document.querySelector(".input-area, .footer, .chat-container") ? document.querySelector(".input-area, .footer, .chat-container").parentElement : document.body;
-targetBox.appendChild(brand);
+
+const brand = document.createElement("div");
+brand.style.cssText = "position:fixed; bottom:2px; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:6px; font-family:system-ui,sans-serif; font-size:11px; color:#64748b; font-weight:600; pointer-events:none; z-index:999;";
+brand.innerHTML = '<span>from</span><svg width="18" height="18" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="daiCyber" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#0f172a"/><stop offset="0.6" stop-color="#065f46"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="8" fill="url(#daiCyber)"/><path d="M10 9H15.5C19.8 9 22.5 11.8 22.5 16C22.5 20.2 19.8 23 15.5 23H10V9Z" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 23L23 9" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/><circle cx="15.5" cy="16" r="2.3" fill="#ffffff"/></svg><span style="color:#0f172a; font-weight:900; font-size:13px;">Dream<span style="color:#059669;">AI</span></span>';
+document.body.appendChild(brand);
 
