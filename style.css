@@ -2,50 +2,63 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
-body {
-    background: #020617;
+input, textarea {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+}
+
+html, body {
+    background: #f8fafc !important;
+    color: #0f172a !important;
     display: flex;
     justify-content: center;
-    color: #f8fafc;
+    overscroll-behavior-y: none !important;
 }
 
 .app-container {
     width: 100%;
     max-width: 480px;
-    background: #0f172a;
-    height: 100vh;
+    background: #ffffff !important;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
     position: relative;
 }
 
-/* टॉप हेडर (असली ऐप जैसा) */
+/* मॉकअप जैसा क्लीन ग्रीन हेडर */
 .header {
-    background: linear-gradient(135deg, #065f46, #047857);
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    background: #047857 !important;
+    color: #ffffff !important;
+    padding: 12px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    box-shadow: 0 2px 8px rgba(4, 120, 87, 0.2);
 }
 
 .header-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex: 1;
+    min-width: 0;
 }
 
 .logo-badge {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
     overflow: hidden;
-    background: #0f172a;
-    border: 1.5px solid #34d399;
+    background: #ffffff;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .logo-badge img {
@@ -54,138 +67,175 @@ body {
     object-fit: cover;
 }
 
+.header-text {
+    flex: 1;
+    min-width: 0;
+    padding-right: 12px;
+}
+
 .header-text h2 {
-    font-size: 17px;
-    color: #ffffff;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .header-text p {
-    font-size: 11px;
-    color: #a7f3d0;
+    font-size: 11.5px !important;
+    color: #d1fae5 !important;
     margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.settings-btn {
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    color: white;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    font-size: 18px;
-    cursor: pointer;
+/* app.js के अंदर के लिंक को सफेद रंग देना ताकि हेडर में साफ दिखें */
+.header-text p span {
+    color: #ffffff !important;
+    font-weight: 600 !important;
 }
 
-/* नीचे/ऊपर नेविगेशन टैब्स */
+/* नेविगेशन टैब्स */
 .nav-tabs {
-    display: flex;
-    background: #1e293b;
-    border-bottom: 1px solid #334155;
+    display: flex !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
 }
 
 .nav-tab {
     flex: 1;
     text-align: center;
-    padding: 12px 5px;
+    padding: 12px 6px;
     font-size: 13px;
     font-weight: 600;
-    color: #94a3b8;
+    color: #64748b !important;
     cursor: pointer;
-    border-bottom: 3px solid transparent;
+    border-bottom: 2.5px solid transparent;
 }
 
 .nav-tab.active {
-    color: #10b981;
-    border-bottom: 3px solid #10b981;
-    background: rgba(16, 185, 129, 0.08);
+    color: #047857 !important;
+    border-bottom: 2.5px solid #047857 !important;
+    background: #ffffff !important;
 }
 
+/* नाम लिखने वाला बॉक्स */
 .welcome-box {
-    background: #1e293b;
-    padding: 10px 16px;
-    border-bottom: 1px solid #334155;
+    background: #f8fafc !important;
+    padding: 8px 14px;
+    border-bottom: 1px solid #e2e8f0;
     font-size: 13px;
-}
-
-.welcome-btns {
+    color: #0f172a !important;
     display: flex;
-    gap: 8px;
-    margin-top: 8px;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.small-btn {
-    padding: 7px 14px;
-    border-radius: 8px;
+.welcome-box:empty {
+    display: none;
+}
+
+.change-btn {
+    background: #e2e8f0;
+    color: #0f172a;
     border: none;
-    font-size: 12px;
-    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
     font-weight: 600;
+    cursor: pointer;
 }
 
-.btn-yes { background: #10b981; color: #020617; }
-.btn-no { background: #475569; color: white; }
-
-/* मुख्य व्यू एरिया */
 .tab-view {
     flex: 1;
     overflow-y: auto;
     display: none;
     flex-direction: column;
+    background: #ffffff !important;
 }
 
 .tab-view.active {
-    display: flex;
+    display: flex !important;
 }
 
 .controls {
     padding: 8px 14px;
-    background: #1e293b;
-    border-bottom: 1px solid #334155;
+    background: #ffffff !important;
+    border-bottom: 1px solid #f1f5f9;
 }
 
-input, select {
+select, input[type="text"] {
     width: 100%;
     padding: 10px 14px;
     border-radius: 12px;
-    border: 1px solid #334155;
-    background: #0f172a;
-    color: white;
-    font-size: 14px;
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-size: 13.5px;
     outline: none;
 }
-
-/* WhatsApp जैसा चैट एरिया */
+/* मॉकअप जैसा क्लीन व्हाइट चैट एरिया */
 .chat-area {
     flex: 1;
-    padding: 16px;
+    padding: 14px 16px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    background: #ffffff !important;
+}
+
+#quickChips {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 11px !important;
+    margin-top: 4px !important;
+    padding: 4px 0 !important;
+}
+
+#quickChips button {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 13px 15px !important;
+    border-radius: 12px !important;
+    text-align: left !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    cursor: pointer;
 }
 
 .msg {
     max-width: 85%;
     padding: 12px 15px;
     border-radius: 16px;
-    line-height: 1.5;
+    line-height: 1.6;
     font-size: 14px;
     white-space: pre-wrap;
 }
 
 .user-msg {
-    background: #059669;
-    color: white;
+    background: #047857 !important;
+    color: #ffffff !important;
     align-self: flex-end;
     border-bottom-right-radius: 4px;
 }
 
 .ai-msg {
-    background: #1e293b;
-    color: #e2e8f0;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
     align-self: flex-start;
     border-bottom-left-radius: 4px;
-    border: 1px solid #334155;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 4px solid #047857 !important;
+}
+
+.ai-msg strong, .ai-msg b {
+    color: #047857 !important;
+    font-weight: 700 !important;
 }
 
 /* स्मार्ट टूल्स और हिस्ट्री कार्ड्स */
@@ -197,21 +247,21 @@ input, select {
 }
 
 .smart-card {
-    background: #1e293b;
-    border: 1px solid #334155;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
     padding: 15px;
     border-radius: 14px;
 }
 
 .smart-card h4 {
-    color: #34d399;
+    color: #047857 !important;
     font-size: 15px;
     margin-bottom: 6px;
 }
 
 .smart-card p {
     font-size: 13px;
-    color: #cbd5e1;
+    color: #475569 !important;
     margin-bottom: 10px;
 }
 
@@ -220,190 +270,262 @@ input, select {
     padding: 11px;
     border: none;
     border-radius: 10px;
-    background: #10b981;
-    color: #020617;
-    font-weight: bold;
+    background: #047857 !important;
+    color: #ffffff !important;
+    font-weight: 600;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 13.5px;
 }
 
-.pro-card {
-    border: 1.5px solid #f59e0b;
-    background: linear-gradient(145deg, #1e293b, #0f172a);
-}
-
-.pro-btn {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
-    color: #020617;
-}
-
-.hist-item {
-    background: #1e293b;
-    border: 1px solid #334155;
-    padding: 12px;
-    border-radius: 12px;
-}
-
-.hist-q { font-weight: bold; color: #34d399; font-size: 13px; margin-bottom: 6px; }
-.hist-a { font-size: 13px; color: #cbd5e1; white-space: pre-wrap; max-height: 120px; overflow-y: auto; }
-
-/* नीचे का टाइपिंग बार */
+/* मॉकअप जैसा नीचे चिपका हुआ इनपुट बार */
 .input-bar {
-    padding: 10px 12px;
-    background: #1e293b;
-    border-top: 1px solid #334155;
-    display: flex;
-    gap: 10px;
-    align-items: center;
+    padding: 10px 12px !important;
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    gap: 8px !important;
+    align-items: center !important;
 }
 
 .input-bar input {
-    flex: 1;
-    border-radius: 24px;
-    padding: 11px 16px;
+    flex: 1 !important;
+    min-width: 0 !important;
+    border-radius: 22px !important;
+    padding: 10px 15px !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
 }
 
 .send-btn {
-    background: #10b981;
-    color: #020617;
+    background: #047857 !important;
+    color: #ffffff !important;
     border: none;
     border-radius: 50%;
-    width: 44px;
-    height: 44px;
-    font-size: 18px;
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-btn-light {
+    background: #f8fafc !important;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1 !important;
 }
 
 /* Settings पॉप-अप */
 .modal {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.75);
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
     justify-content: center;
     align-items: center;
-    z-index: 999;
+    z-index: 9999;
 }
 
 .modal-box {
-    background: #1e293b;
-    border: 1px solid #475569;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
     width: 88%;
     max-width: 400px;
     padding: 20px;
     border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
-.modal-box h3 { color: #34d399; margin-bottom: 12px; }
-.modal-box label { display: block; font-size: 13px; margin: 10px 0 5px; color: #cbd5e1; }
-
-.send-btn { flex-shrink: 0; }
-.input-bar input { min-width: 0; }
-html, body { overscroll-behavior-y: none !important; }
-* { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
-input, textarea { -webkit-user-select: text !important; user-select: text !important; }
-input, textarea { -webkit-user-select: text; user-select: text; }
-
-/* Asli AI App Look: Moti Headings, Clean Typography aur Modern Bubbles */
-.header-text h2 {
-  font-weight: 800 !important;
-  letter-spacing: 0.3px;
+.modal-box h3 {
+    color: #047857 !important;
+    margin-bottom: 12px;
 }
 
-.ai-msg {
-  line-height: 1.65 !important;
-  font-size: 14.5px !important;
-  border-left: 3px solid #10b981;
-  background: linear-gradient(145deg, #1e293b, #0f172a) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+.modal-box label {
+    display: block;
+    font-size: 13px;
+    margin: 10px 0 5px;
+    color: #475569 !important;
+    font-weight: 600;
 }
-
-.ai-msg b {
-  font-weight: 800 !important;
-}
-
-.user-msg {
-  background: linear-gradient(135deg, #059669, #047857) !important;
-  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
-}
-/* === CLEAN WHITE WHATSAPP / GEMINI PREMIUM THEME === */
-body, .app-container {
-  background: #f0f2f5 !important;
-  color: #111b21 !important;
-}
-
-.header {
-  background: #ffffff !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-  color: #111b21 !important;
-}
-
-.header-text h2 {
-  color: #047857 !important;
-}
-
-.nav-tabs {
-  background: #ffffff !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-}
-
-.nav-tab {
-  color: #64748b !important;
-}
-
-.nav-tab.active {
-  color: #047857 !important;
-  border-bottom: 3px solid #047857 !important;
-}
-
-.welcome-box, .controls, .input-bar {
-  background: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  color: #111b21 !important;
-}
-
-select, input[type="text"] {
-  background: #f8fafc !important;
-  color: #111b21 !important;
-  border: 1px solid #cbd5e1 !important;
-}
-
+/* मॉकअप जैसा क्लीन व्हाइट चैट एरिया */
 .chat-area {
-  background: #efeae2 !important;
+    flex: 1;
+    padding: 14px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #ffffff !important;
 }
 
-.ai-msg {
-  background: #ffffff !important;
-  color: #111b21 !important;
-  border-left: 4px solid #047857 !important;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08) !important;
-}
-
-.ai-msg b {
-  color: #047857 !important;
-}
-
-.user-msg {
-  background: #d9fdd3 !important;
-  color: #111b21 !important;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08) !important;
-}
-
-.smart-card, .modal-box {
-  background: #ffffff !important;
-  color: #111b21 !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+#quickChips {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 11px !important;
+    margin-top: 4px !important;
+    padding: 4px 0 !important;
 }
 
 #quickChips button {
-  background: #ffffff !important;
-  color: #111b21 !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.05) !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 13px 15px !important;
+    border-radius: 12px !important;
+    text-align: left !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    cursor: pointer;
+}
+
+.msg {
+    max-width: 85%;
+    padding: 12px 15px;
+    border-radius: 16px;
+    line-height: 1.6;
+    font-size: 14px;
+    white-space: pre-wrap;
+}
+
+.user-msg {
+    background: #047857 !important;
+    color: #ffffff !important;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.ai-msg {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 4px solid #047857 !important;
+}
+
+.ai-msg strong, .ai-msg b {
+    color: #047857 !important;
+    font-weight: 700 !important;
+}
+
+/* स्मार्ट टूल्स और हिस्ट्री कार्ड्स */
+.card-list {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.smart-card {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 15px;
+    border-radius: 14px;
+}
+
+.smart-card h4 {
+    color: #047857 !important;
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.smart-card p {
+    font-size: 13px;
+    color: #475569 !important;
+    margin-bottom: 10px;
+}
+
+.action-btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    background: #047857 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13.5px;
+}
+
+/* मॉकअप जैसा नीचे चिपका हुआ इनपुट बार */
+.input-bar {
+    padding: 10px 12px !important;
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    gap: 8px !important;
+    align-items: center !important;
+}
+
+.input-bar input {
+    flex: 1 !important;
+    min-width: 0 !important;
+    border-radius: 22px !important;
+    padding: 10px 15px !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+.send-btn {
+    background: #047857 !important;
+    color: #ffffff !important;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-btn-light {
+    background: #f8fafc !important;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+/* Settings पॉप-अप */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.modal-box {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    width: 88%;
+    max-width: 400px;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.modal-box h3 {
+    color: #047857 !important;
+    margin-bottom: 12px;
+}
+
+.modal-box label {
+    display: block;
+    font-size: 13px;
+    margin: 10px 0 5px;
+    color: #475569 !important;
+    font-weight: 600;
 }
 
