@@ -7,10 +7,100 @@
     <link rel="icon" type="image/jpeg" href="Neet_icon.jpg">
     <link rel="apple-touch-icon" href="Neet_icon.jpg">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#047857">
+    <meta name="theme-color" content="#ffffff">
     <link rel="stylesheet" href="style.css?v=5">
+    <style>
+        #dreamSplash {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 99999;
+            padding: 40px 20px 36px;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+        #dreamSplash.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-center {
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .splash-icon-box {
+            width: 96px;
+            height: 96px;
+            border-radius: 24px;
+            background: linear-gradient(145deg, #10b981, #047857);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 28px rgba(4, 120, 87, 0.25);
+        }
+        .splash-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .splash-from {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .splash-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.3px;
+        }
+    </style>
 </head>
 <body>
+
+<div id="dreamSplash">
+    <div class="splash-center">
+        <div class="splash-icon-box">
+            <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
+                <path d="M32 12L8 23L32 34L56 23L32 12Z" fill="#ffffff"/>
+                <path d="M51 25.5V37.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="51" cy="39" r="2.2" fill="#ffffff"/>
+                <path d="M16 31.5V45.5C22 44.5 27.5 46.5 32 50C36.5 46.5 42 44.5 48 45.5V31.5C42 30.5 36.5 32.5 32 36C27.5 32.5 22 30.5 16 31.5Z" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" fill="none"/>
+                <path d="M32 36V50" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="splash-footer">
+        <span class="splash-from">from</span>
+        <div class="splash-brand">
+            <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+                <defs>
+                    <linearGradient id="dreamGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#10b981"/>
+                        <stop offset="55%" stop-color="#06b6d4"/>
+                        <stop offset="100%" stop-color="#2563eb"/>
+                    </linearGradient>
+                </defs>
+                <path d="M9 7H17C24.1797 7 30 12.8203 30 20C30 27.1797 24.1797 33 17 33H9C7.89543 33 7 32.1046 7 31V18.5C7 14.9101 9.91015 12 13.5 12C17.0899 12 20 14.9101 20 18.5C20 22.0899 17.0899 25 13.5 25H12" stroke="url(#dreamGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>DreamAI</span>
+        </div>
+    </div>
+</div>
+
 <div class="app-container">
     <div class="header">
         <div class="header-left">
@@ -32,8 +122,6 @@
     </div>
 
     <div id="welcomeSection" class="welcome-box"></div>
-
-    <!-- 1. चैट टैब -->
     <div id="chatView" class="tab-view active">
         <div class="controls">
             <select id="mode">
@@ -52,7 +140,6 @@
             </div>
         </div>
 
-        <!-- फोटो प्रिव्यू बॉक्स -->
         <div id="imgPreviewBox" style="display:none; padding:8px 14px; background:#1e293b; border-top:1px solid #334155; align-items:center; justify-content:space-between;">
             <span id="imgNameText" style="font-size:12px; color:#34d399;">🖼️ फोटो चुनी गई</span>
             <button onclick="clearImage()" style="background:#ef4444; color:white; border:none; border-radius:6px; padding:3px 8px; font-size:11px;">हटाएं ✖</button>
@@ -74,7 +161,6 @@
         </div>
     </div>
 
-    <!-- 2. स्मार्ट कॉलम टैब -->
     <div id="smartView" class="tab-view">
         <div class="card-list">
             <div class="smart-card">
@@ -93,7 +179,6 @@
         </div>
     </div>
 
-    <!-- 3. हिस्ट्री टैब -->
     <div id="historyView" class="tab-view">
         <div class="card-list" id="historyList">
             <p style="text-align:center; color:#94a3b8; font-size:13px;">लोड हो रहा है...</p>
@@ -101,7 +186,6 @@
     </div>
 </div>
 
-<!-- Settings मोडल -->
 <div id="settingsModal" class="modal">
     <div class="modal-box">
         <h3>⚙️ ऐप सेटिंग्स (Settings)</h3>
@@ -120,5 +204,15 @@
 </div>
 
 <script src="app.js?v=48"></script>
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            const splash = document.getElementById('dreamSplash');
+            if (splash) splash.classList.add('hide');
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeMeta) themeMeta.setAttribute('content', '#047857');
+        }, 1800);
+    });
+</script>
 </body>
 </html>
