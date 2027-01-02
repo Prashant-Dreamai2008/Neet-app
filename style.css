@@ -528,4 +528,10 @@ select, input[type="text"] {
     color: #475569 !important;
     font-weight: 600;
 }
+/* सभी टैब्स की चौड़ाई एक बराबर रखने के लिए */
+html, body, .app-container, .tab-view {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+}
 
