@@ -3,14 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEET & NCERT AI Tutor Pro</title>
+    <title>NEET & NCERT AI Tutor</title>
     <link rel="icon" type="image/jpeg" href="Neet_icon.jpg">
     <link rel="apple-touch-icon" href="Neet_icon.jpg">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffffff">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=13">
     <style>
-        /* 1. सिंगल व्हाइट वेलकम स्क्रीन */
         #dreamSplash {
             position: fixed;
             inset: 0;
@@ -20,7 +19,7 @@
             align-items: center;
             justify-content: space-between;
             z-index: 99999;
-            padding: 40px 20px 38px;
+            padding: 40px 20px 42px;
             transition: opacity 0.4s ease, visibility 0.4s ease;
         }
         #dreamSplash.hide {
@@ -35,17 +34,17 @@
             justify-content: center;
         }
         .splash-app-icon {
-            width: 100px;
-            height: 100px;
-            border-radius: 24px;
+            width: 112px;
+            height: 112px;
+            border-radius: 26px;
             object-fit: cover;
-            box-shadow: 0 10px 25px rgba(4, 120, 87, 0.22);
+            box-shadow: 0 12px 28px rgba(4, 120, 87, 0.22);
         }
         .splash-footer {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
         .splash-from {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -58,12 +57,10 @@
             align-items: center;
             gap: 8px;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 20px;
+            font-size: 21px;
             font-weight: 700;
             color: #0f172a;
         }
-
-        /* 2. अंदरूनी लाइट थीम और AI चैट बबल्स के रंग */
         body, .app-container, .chat-area, .tab-view {
             background: #ffffff !important;
             color: #0f172a !important;
@@ -74,33 +71,64 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            padding: 12px 14px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-badge img {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #ffffff;
+        }
+        .header-text h2 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff !important;
+        }
+        .header-text p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: #d1fae5 !important;
         }
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
-        .header-btn {
-            background: rgba(255, 255, 255, 0.2) !important;
-            color: #ffffff !important;
-            border: 1px solid rgba(255, 255, 255, 0.4) !important;
+        .streak-pill {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 8px;
             border-radius: 10px;
-            padding: 7px 10px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            white-space: nowrap;
         }
         .nav-tabs {
             background: #f8fafc !important;
             border-bottom: 1px solid #e2e8f0 !important;
+            display: flex;
+            width: 100%;
         }
         .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 11px 6px;
+            font-size: 13px;
+            font-weight: 600;
             color: #475569 !important;
+            cursor: pointer;
         }
         .nav-tab.active {
             color: #047857 !important;
-            border-bottom: 2px solid #047857 !important;
+            border-bottom: 2.5px solid #047857 !important;
             background: #ffffff !important;
         }
         .user-msg, .message.user {
@@ -114,6 +142,23 @@
             border: 1px solid #cbd5e1 !important;
             border-left: 4px solid #059669 !important;
             border-radius: 16px 16px 16px 4px !important;
+        }
+        .msg-tools {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #cbd5e1;
+        }
+        .msg-tool-btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #047857;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 8px;
+            cursor: pointer;
         }
         .controls select, .smart-card, .modal-box {
             background: #f8fafc !important;
@@ -138,6 +183,7 @@
             text-align: left;
             font-size: 13px;
             font-weight: 500;
+            cursor: pointer;
         }
         .icon-btn-light {
             background: #ffffff !important;
@@ -147,6 +193,15 @@
             align-items: center;
             justify-content: center;
         }
+        @keyframes pulseDots {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        .typing-anim {
+            animation: pulseDots 1.2s infinite ease-in-out;
+            font-weight: 700;
+            color: #047857;
+        }
     </style>
 </head>
 <body>
@@ -155,21 +210,20 @@
     <div class="splash-center">
         <img src="Neet_icon.jpg" alt="NEET & NCERT AI Tutor" class="splash-app-icon">
     </div>
-
     <div class="splash-footer">
         <span class="splash-from">from</span>
         <div class="splash-brand">
-            <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+            <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
                 <defs>
-                    <linearGradient id="dreamDGrad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                    <linearGradient id="dreamDGrad" x1="5" y1="5" x2="31" y2="31" gradientUnits="userSpaceOnUse">
                         <stop offset="0%" stop-color="#10b981"/>
                         <stop offset="50%" stop-color="#06b6d4"/>
-                        <stop offset="100%" stop-color="#2563eb"/>
+                        <stop offset="100%" stop-color="#1d4ed8"/>
                     </linearGradient>
                 </defs>
-                <path d="M10 7H17C24.5 7 30 12 30 18C30 24 24.5 29 17 29H10L17.5 18L10 7Z" stroke="url(#dreamDGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9 6H17C25 6 30.5 11.2 30.5 18C30.5 24.8 25 30 17 30H9L17.2 18L9 6Z" stroke="url(#dreamDGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-          <span>Dream<span style="background: linear-gradient(90deg, #10b981, #06b6d4, #2563eb); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">AI</span></span>
+            <span>Dream<span style="background: linear-gradient(90deg, #10b981, #06b6d4, #1d4ed8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">AI</span></span>
         </div>
     </div>
 </div>
@@ -182,12 +236,13 @@
             </div>
             <div class="header-text">
                 <h2>NEET & NCERT AI Tutor</h2>
-                <p id="activeUserTag">Pro Edition • ऑनलाइन</p>
+                <p id="activeUserTag">ऑनलाइन</p>
             </div>
         </div>
-                 <div class="header-actions" style="display:flex; align-items:center; gap:8px;">
-            <button onclick="shareDreamApp()" title="ऐप शेयर करें" style="background:#ffffff; color:#047857; border:none; border-radius:10px; padding:6px 10px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block; min-width:18px;">
+        <div class="header-actions">
+            <div class="streak-pill" id="streakBadge" title="डेली स्टडी स्ट्रीक">🔥 1 दिन</div>
+            <button onclick="shareDreamApp()" title="ऐप शेयर करें" style="background:#ffffff; color:#047857; border:none; border-radius:10px; padding:6px 9px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block; min-width:17px;">
                     <circle cx="18" cy="5" r="3"></circle>
                     <circle cx="6" cy="12" r="3"></circle>
                     <circle cx="18" cy="19" r="3"></circle>
@@ -195,9 +250,9 @@
                     <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
                 </svg>
             </button>
-            <button class="settings-btn" onclick="openSettings()" title="Settings" style="background:rgba(255,255,255,0.2); color:#ffffff; border:1px solid rgba(255,255,255,0.4); border-radius:10px; padding:6px 10px; cursor:pointer;">⚙️</button>
+            <button class="settings-btn" onclick="openSettings()" title="Settings" style="background:rgba(255,255,255,0.2); color:#ffffff; border:1px solid rgba(255,255,255,0.4); border-radius:10px; padding:6px 9px; cursor:pointer;">⚙️</button>
         </div>
-
+    </div>
 
     <div class="nav-tabs">
         <div class="nav-tab active" onclick="switchTab('chatView', this)">💬 AI Chat</div>
@@ -206,6 +261,7 @@
     </div>
 
     <div id="welcomeSection" class="welcome-box"></div>
+
     <div id="chatView" class="tab-view active">
         <div class="controls">
             <select id="mode">
@@ -223,7 +279,6 @@
                 <button class="chip-light" onclick="quickAsk('Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।')">📝 Human Physiology: 5 प्रैक्टिस MCQ</button>
             </div>
         </div>
-
         <div id="imgPreviewBox" style="display:none; padding:8px 14px; background:#f1f5f9; border-top:1px solid #cbd5e1; align-items:center; justify-content:space-between;">
             <span id="imgNameText" style="font-size:12px; color:#047857; font-weight:600;">🖼️ फोटो चुनी गई</span>
             <button onclick="clearImage()" style="background:#ef4444; color:white; border:none; border-radius:6px; padding:3px 8px; font-size:11px;">हटाएं ✖</button>
@@ -231,16 +286,13 @@
 
         <div class="input-bar">
             <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)">
-            <button class="send-btn icon-btn-light" onclick="document.getElementById('imageInput').click()" title="कैमरा या गैलरी">
+            <button class="send-btn icon-btn-light" onclick="document.getElementById('imageInput').click()" title="फोटो लें या चुनें">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
             </button>
-            
-            <button class="send-btn icon-btn-light" id="micBtn" onclick="startVoiceInput()" title="बोलकर पूछें">
+            <button class="send-btn icon-btn-light" id="micBtn" onclick="startVoiceInput()" title="आवाज़ से लिखें">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
             </button>
-            
-            <input type="text" id="question" placeholder="लिखें, बोलें या फोटो डालें..." onkeypress="if(event.key==='Enter') askAI()">
-            
+            <input type="text" id="question" placeholder="सवाल लिखें, बोलें या फोटो डालें..." onkeypress="if(event.key==='Enter') askAI()">
             <button class="send-btn" onclick="askAI()">➤</button>
         </div>
     </div>
@@ -248,42 +300,39 @@
     <div id="smartView" class="tab-view">
         <div class="card-list">
             <div class="smart-card">
-                <h4>📖 NCERT छिपी हुई लाइनें (Hidden Lines)</h4>
-                <p>चैप्टर का नाम लिखें और NEET के सबसे जरूरी NCERT पॉइंट्स निकालें।</p>
-                <input type="text" id="ncertTopic" placeholder="जैसे: Cell Cycle, Chemical Bonding..." style="margin-bottom:8px;">
-                <button class="action-btn" onclick="runSmartTool('ncert')">NCERT निचोड़ निकालें</button>
+                <h4>📖 NCERT की खास लाइनें</h4>
+                <p>चैप्टर लिखकर NEET के मुख्य बिंदु पाएं।</p>
+                <input type="text" id="ncertTopic" placeholder="उदाहरण: Cell Cycle..." style="margin-bottom:8px;">
+                <button class="action-btn" onclick="runSmartTool('ncert')">निचोड़ देखें</button>
             </div>
-
             <div class="smart-card">
-                <h4>🧪 फॉर्मूला और नेम रिएक्शन बैंक</h4>
-                <p>Physics के फॉर्मूले या Organic Chemistry की रिएक्शन्स तुरंत रिवाइज करें।</p>
-                <input type="text" id="formulaTopic" placeholder="जैसे: Electrostatics, Aldol Condensation..." style="margin-bottom:8px;">
-                <button class="action-btn" onclick="runSmartTool('formula')">फॉर्मूला शीट बनाएं</button>
+                <h4>🧪 सूत्र व रिएक्शन बैंक</h4>
+                <p>Physics और Chemistry के मुख्य सूत्र दोहराएं।</p>
+                <input type="text" id="formulaTopic" placeholder="उदाहरण: Electrostatics..." style="margin-bottom:8px;">
+                <button class="action-btn" onclick="runSmartTool('formula')">शीट बनाएं</button>
             </div>
         </div>
     </div>
 
     <div id="historyView" class="tab-view">
         <div class="card-list" id="historyList">
-            <p style="text-align:center; color:#64748b; font-size:13px;">लोड हो रहा है...</p>
+            <p style="text-align:center; color:#64748b; font-size:13px;">डेटा लोड हो रहा है...</p>
         </div>
     </div>
 </div>
 
 <div id="settingsModal" class="modal">
     <div class="modal-box">
-        <h3>⚙️ ऐप सेटिंग्स (Settings)</h3>
-        <label>जवाब की भाषा चुनें:</label>
+        <h3>⚙️ सेटिंग्स</h3>
+        <label>भाषा चुनें:</label>
         <select id="langSetting" onchange="saveSettings()">
             <option value="सरल हिंदी (Hindi)">सरल हिंदी (Hindi)</option>
             <option value="Hinglish (Hindi + English Terms)">Hinglish (Hindi + English Terms)</option>
             <option value="English">English</option>
         </select>
-
-        <label>छात्र प्रोफाइल:</label>
-        <button class="action-btn" style="background:#475569; color:white; margin-bottom:10px;" onclick="switchUser(); closeSettings();">👤 छात्र का नाम बदलें</button>
-
-        <button class="action-btn" onclick="closeSettings()">✅ सेव करें और बंद करें</button>
+        <label>प्रोफाइल:</label>
+        <button class="action-btn" style="background:#475569; color:white; margin-bottom:10px;" onclick="switchUser(); closeSettings();">👤 नाम बदलें</button>
+        <button class="action-btn" onclick="closeSettings()">✅ सेव करें</button>
     </div>
 </div>
 
@@ -295,22 +344,77 @@
             const themeMeta = document.querySelector('meta[name="theme-color"]');
             if (themeMeta) themeMeta.setAttribute('content', '#047857');
         }, 1800);
+
+        const today = new Date().toDateString();
+        const lastVisit = localStorage.getItem('dreamai_last_visit');
+        let streak = parseInt(localStorage.getItem('dreamai_streak') || '1', 10);
+        if (lastVisit && lastVisit !== today) {
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+            streak = (lastVisit === yesterday) ? streak + 1 : 1;
+        }
+        localStorage.setItem('dreamai_last_visit', today);
+        localStorage.setItem('dreamai_streak', streak);
+        const badge = document.getElementById('streakBadge');
+        if (badge) badge.textContent = '🔥 ' + streak + ' दिन';
+
+        const chatBox = document.getElementById('chatBox');
+        if (chatBox) {
+            const observer = new MutationObserver(() => {
+                chatBox.querySelectorAll('.bot-msg, .ai-msg, .message.bot, .message.ai').forEach(msg => {
+                    if (msg.querySelector('.msg-tools')) return;
+                    const rawText = msg.innerText.trim();
+                    if (!rawText || rawText.includes('सोच रहा') || rawText.includes('लोड')) {
+                        msg.classList.add('typing-anim');
+                        return;
+                    }
+                    msg.classList.remove('typing-anim');
+                    const tools = document.createElement('div');
+                    tools.className = 'msg-tools';
+
+                    const copyBtn = document.createElement('button');
+                    copyBtn.className = 'msg-tool-btn';
+                    copyBtn.textContent = '📋 Copy';
+                    copyBtn.onclick = () => {
+                        navigator.clipboard.writeText(rawText);
+                        copyBtn.textContent = '✅ Copied';
+                        setTimeout(() => copyBtn.textContent = '📋 Copy', 1500);
+                    };
+
+                    const speakBtn = document.createElement('button');
+                    speakBtn.className = 'msg-tool-btn';
+                    speakBtn.textContent = '🔊 सुनें';
+                    speakBtn.onclick = () => {
+                        if ('speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                            const utter = new SpeechSynthesisUtterance(rawText);
+                            utter.lang = 'hi-IN';
+                            window.speechSynthesis.speak(utter);
+                        }
+                    };
+
+                    tools.appendChild(copyBtn);
+                    tools.appendChild(speakBtn);
+                    msg.appendChild(tools);
+                });
+            });
+            observer.observe(chatBox, { childList: true, subtree: true, characterData: true });
+        }
     });
 
     function shareDreamApp() {
         const shareData = {
-            title: 'NEET & NCERT AI Tutor (by DreamAI)',
-            text: 'NEET 2027 की तैयारी के लिए फ्री AI ट्यूटर! NCERT की छिपी हुई लाइनें, फॉर्मूला शीट और सवालों के तुरंत हल पाएं:',
+            title: 'NEET & NCERT AI Tutor (DreamAI)',
+            text: 'NEET की तैयारी के लिए मुफ्त AI ट्यूटर! यहाँ अभ्यास करें:',
             url: 'https://github.io'
         };
         if (navigator.share) {
             navigator.share(shareData).catch(() => {});
         } else {
             navigator.clipboard.writeText(shareData.text + ' ' + shareData.url);
-            alert('ऐप का लिंक कॉपी हो गया है! अब अपने दोस्तों को WhatsApp पर भेजें।');
+            alert('लिंक कॉपी हो गया है!');
         }
     }
 </script>
-<script src="app.js?v=55"></script>
+<script src="app.js?v=63"></script>
 </body>
 </html>
