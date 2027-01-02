@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="Neet_icon.jpg">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffffff">
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=15">
     <style>
         #dreamSplash {
             position: fixed;
@@ -44,7 +44,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
         }
         .splash-from {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -72,11 +72,14 @@
             align-items: center;
             justify-content: space-between;
             padding: 12px 14px;
+            gap: 8px;
         }
         .header-left {
             display: flex;
             align-items: center;
             gap: 10px;
+            flex: 1;
+            min-width: 0;
         }
         .logo-badge img {
             width: 38px;
@@ -85,31 +88,30 @@
             object-fit: cover;
             background: #ffffff;
         }
+        .header-text {
+            flex: 1;
+            min-width: 0;
+        }
         .header-text h2 {
             margin: 0;
             font-size: 15px;
             font-weight: 700;
             color: #ffffff !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .header-text p {
             margin: 2px 0 0;
-            font-size: 12px;
+            font-size: 11.5px;
             color: #d1fae5 !important;
+            white-space: nowrap;
         }
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 6px;
-        }
-        .streak-pill {
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 5px 8px;
-            border-radius: 10px;
-            white-space: nowrap;
+            gap: 8px;
+            flex-shrink: 0;
         }
         .nav-tabs {
             background: #f8fafc !important;
@@ -165,14 +167,26 @@
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
         }
-        .smart-card input, .input-bar input {
+        .smart-card input {
             background: #ffffff !important;
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
         }
         .input-bar {
-            background: #f8fafc !important;
+            background: #ffffff !important;
             border-top: 1px solid #e2e8f0 !important;
+            padding: 8px 10px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+        .input-bar input {
+            background: #f8fafc !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 20px !important;
+            padding: 9px 14px !important;
+            flex: 1 !important;
         }
         .chip-light {
             background: #f1f5f9 !important;
@@ -186,9 +200,10 @@
             cursor: pointer;
         }
         .icon-btn-light {
-            background: #ffffff !important;
-            border: 1px solid #cbd5e1 !important;
-            color: #047857 !important;
+            background: transparent !important;
+            border: none !important;
+            color: #475569 !important;
+            padding: 6px !important;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -213,17 +228,21 @@
     <div class="splash-footer">
         <span class="splash-from">from</span>
         <div class="splash-brand">
-            <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+            <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
                 <defs>
-                    <linearGradient id="dreamDGrad" x1="5" y1="5" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+                    <linearGradient id="ribbonTop" x1="6" y1="6" x2="34" y2="24" gradientUnits="userSpaceOnUse">
                         <stop offset="0%" stop-color="#10b981"/>
-                        <stop offset="50%" stop-color="#06b6d4"/>
-                        <stop offset="100%" stop-color="#1d4ed8"/>
+                        <stop offset="100%" stop-color="#0ea5e9"/>
+                    </linearGradient>
+                    <linearGradient id="ribbonBottom" x1="8" y1="34" x2="34" y2="18" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#1e3a8a"/>
+                        <stop offset="100%" stop-color="#0284c7"/>
                     </linearGradient>
                 </defs>
-                <path d="M9 6H17C25 6 30.5 11.2 30.5 18C30.5 24.8 25 30 17 30H9L17.2 18L9 6Z" stroke="url(#dreamDGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9 10C9 7.8 10.8 6 13 6H19C27.5 6 33 11.2 33 18.5C33 21.5 31.8 24.2 29.8 26.2L22 18.5C24.5 16.5 24.5 13 19.5 13H15V26L9 30V10Z" fill="url(#ribbonTop)"/>
+                <path d="M9 30L15 26H19.5C23.5 26 26.2 23.8 27.2 21L31.5 25.2C29.2 29.8 24.5 33 18.5 33H12C10.3 33 9 31.7 9 30Z" fill="url(#ribbonBottom)"/>
             </svg>
-            <span>Dream<span style="background: linear-gradient(90deg, #10b981, #06b6d4, #1d4ed8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">AI</span></span>
+            <span>Dream<span style="color:#0f172a;">AI</span></span>
         </div>
     </div>
 </div>
@@ -240,9 +259,8 @@
             </div>
         </div>
         <div class="header-actions">
-            <div class="streak-pill" id="streakBadge" title="डेली स्टडी स्ट्रीक">🔥 1 दिन</div>
-            <button onclick="shareDreamApp()" title="ऐप शेयर करें" style="background:#ffffff; color:#047857; border:none; border-radius:10px; padding:6px 9px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block; min-width:17px;">
+            <button onclick="shareDreamApp()" title="ऐप शेयर करें" style="background:#ffffff; color:#047857; border:none; border-radius:10px; padding:7px 10px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="18" cy="5" r="3"></circle>
                     <circle cx="6" cy="12" r="3"></circle>
                     <circle cx="18" cy="19" r="3"></circle>
@@ -250,7 +268,7 @@
                     <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
                 </svg>
             </button>
-            <button class="settings-btn" onclick="openSettings()" title="Settings" style="background:rgba(255,255,255,0.2); color:#ffffff; border:1px solid rgba(255,255,255,0.4); border-radius:10px; padding:6px 9px; cursor:pointer;">⚙️</button>
+            <button class="settings-btn" onclick="openSettings()" title="Settings" style="background:rgba(255,255,255,0.2); color:#ffffff; border:1px solid rgba(255,255,255,0.4); border-radius:10px; padding:6px 10px; cursor:pointer;">⚙️</button>
         </div>
     </div>
 
@@ -292,7 +310,7 @@
             <button class="send-btn icon-btn-light" id="micBtn" onclick="startVoiceInput()" title="आवाज़ से लिखें">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
             </button>
-            <input type="text" id="question" placeholder="सवाल लिखें, बोलें या फोटो डालें..." onkeypress="if(event.key==='Enter') askAI()">
+            <input type="text" id="question" placeholder="लिखें, बोलें या फोटो डालें..." onkeypress="if(event.key==='Enter') askAI()">
             <button class="send-btn" onclick="askAI()">➤</button>
         </div>
     </div>
@@ -344,18 +362,6 @@
             const themeMeta = document.querySelector('meta[name="theme-color"]');
             if (themeMeta) themeMeta.setAttribute('content', '#047857');
         }, 1800);
-
-        const today = new Date().toDateString();
-        const lastVisit = localStorage.getItem('dreamai_last_visit');
-        let streak = parseInt(localStorage.getItem('dreamai_streak') || '1', 10);
-        if (lastVisit && lastVisit !== today) {
-            const yesterday = new Date(Date.now() - 86400000).toDateString();
-            streak = (lastVisit === yesterday) ? streak + 1 : 1;
-        }
-        localStorage.setItem('dreamai_last_visit', today);
-        localStorage.setItem('dreamai_streak', streak);
-        const badge = document.getElementById('streakBadge');
-        if (badge) badge.textContent = '🔥 ' + streak + ' दिन';
 
         const chatBox = document.getElementById('chatBox');
         if (chatBox) {
@@ -415,6 +421,7 @@
         }
     }
 </script>
-<script src="app.js?v=63"></script>
+<script src="app.js?v=64"></script>
 </body>
 </html>
+
