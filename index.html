@@ -105,7 +105,7 @@
             font-size: 13px;
             font-weight: 500;
         }
-        .icon-btn-light {
+                .icon-btn-light {
             background: #ffffff !important;
             border: 1px solid #cbd5e1 !important;
             color: #047857 !important;
@@ -113,7 +113,20 @@
             align-items: center;
             justify-content: center;
         }
+        .header button, .header-right button, #shareAppBtn, .share-btn {
+            background: rgba(255, 255, 255, 0.22) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.45) !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            padding: 6px 10px;
+        }
     </style>
+
 </head>
 <body>
 
@@ -126,17 +139,7 @@
         <span class="splash-from">from</span>
         <div class="splash-brand">
 
-                        <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
-                <defs>
-                    <linearGradient id="dreamDGrad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#10b981"/>
-                        <stop offset="50%" stop-color="#06b6d4"/>
-                        <stop offset="100%" stop-color="#2563eb"/>
-                    </linearGradient>
-                </defs>
-                <!-- अंदर की तरफ़ मुड़े हुए खड़े डंडे (>) और गोल घेरे वाला हूबहू D -->
-                <path d="M10 7H17C24.5 7 30 12 30 18C30 24 24.5 29 17 29H10L17.5 18L10 7Z" stroke="url(#dreamDGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+                        
 
 
             <span>DreamAI</span>
@@ -256,6 +259,6 @@
         }, 1800);
     });
 </script>
-<script src="app.js?v=51"></script>
+<script src="app.js?v=52"></script>
 </body>
 </html>
