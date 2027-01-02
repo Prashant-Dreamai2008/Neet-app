@@ -535,3 +535,15 @@ html, body, .app-container, .tab-view {
     overflow-x: hidden !important;
 }
 
+/* टैब बदलने पर स्क्रीन को हिलने या छोटा-बड़ा होने से रोकने के लिए */
+.app-container {
+    width: 100vw !important;
+    max-width: 480px !important;
+    overflow-x: hidden !important;
+}
+
+.tab-view, .card-list, .smart-card, .controls, select, input {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
