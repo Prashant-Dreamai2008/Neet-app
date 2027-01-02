@@ -8,8 +8,9 @@
     <link rel="apple-touch-icon" href="Neet_icon.jpg">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ffffff">
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
     <style>
+        /* सिंगल व्हाइट वेलकम स्क्रीन */
         #dreamSplash {
             position: fixed;
             inset: 0;
@@ -19,8 +20,8 @@
             align-items: center;
             justify-content: space-between;
             z-index: 99999;
-            padding: 40px 20px 36px;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
+            padding: 40px 20px 38px;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
         }
         #dreamSplash.hide {
             opacity: 0;
@@ -33,15 +34,12 @@
             align-items: center;
             justify-content: center;
         }
-        .splash-icon-box {
-            width: 96px;
-            height: 96px;
+        .splash-app-icon {
+            width: 100px;
+            height: 100px;
             border-radius: 24px;
-            background: linear-gradient(145deg, #10b981, #047857);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 12px 28px rgba(4, 120, 87, 0.25);
+            object-fit: cover;
+            box-shadow: 0 10px 25px rgba(4, 120, 87, 0.22);
         }
         .splash-footer {
             display: flex;
@@ -54,7 +52,6 @@
             font-size: 13px;
             color: #64748b;
             font-weight: 500;
-            letter-spacing: 0.3px;
         }
         .splash-brand {
             display: flex;
@@ -64,7 +61,60 @@
             font-size: 20px;
             font-weight: 700;
             color: #0f172a;
-            letter-spacing: -0.3px;
+        }
+
+        /* अंदरूनी लाइट (व्हाइट) थीम ओवरराइड - app.js के सभी ID सुरक्षित */
+        body, .app-container, .chat-area, .tab-view {
+            background: #ffffff !important;
+            color: #0f172a !important;
+        }
+        .header {
+            background: #047857 !important;
+            color: #ffffff !important;
+        }
+        .nav-tabs {
+            background: #f8fafc !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        .nav-tab {
+            color: #475569 !important;
+        }
+        .nav-tab.active {
+            color: #047857 !important;
+            border-bottom: 2px solid #047857 !important;
+            background: #ffffff !important;
+        }
+        .controls select, .smart-card, .modal-box {
+            background: #f8fafc !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        .smart-card input, .input-bar input {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        .input-bar {
+            background: #f8fafc !important;
+            border-top: 1px solid #e2e8f0 !important;
+        }
+        .chip-light {
+            background: #f1f5f9 !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            padding: 11px 14px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .icon-btn-light {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #047857 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
     </style>
 </head>
@@ -72,15 +122,7 @@
 
 <div id="dreamSplash">
     <div class="splash-center">
-        <div class="splash-icon-box">
-            <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
-                <path d="M32 12L8 23L32 34L56 23L32 12Z" fill="#ffffff"/>
-                <path d="M51 25.5V37.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="51" cy="39" r="2.2" fill="#ffffff"/>
-                <path d="M16 31.5V45.5C22 44.5 27.5 46.5 32 50C36.5 46.5 42 44.5 48 45.5V31.5C42 30.5 36.5 32.5 32 36C27.5 32.5 22 30.5 16 31.5Z" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" fill="none"/>
-                <path d="M32 36V50" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-        </div>
+        <img src="Neet_icon.jpg" alt="NEET & NCERT AI Tutor" class="splash-app-icon">
     </div>
 
     <div class="splash-footer">
@@ -133,25 +175,25 @@
 
         <div class="chat-area" id="chatBox">
             <div id="quickChips" style="display:flex; flex-direction:column; gap:8px; margin:auto 0; padding:10px;">
-                <div style="text-align:center; color:#94a3b8; font-size:13px; margin-bottom:6px;">✨ तुरंत शुरू करने के लिए टैप करें या नीचे सवाल लिखें:</div>
-                <button onclick="quickAsk('Cell Cycle और Division की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।')" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">🧬 Cell Cycle: NCERT की छिपी हुई लाइनें</button>
-                <button onclick="quickAsk('Electrostatics के सभी महत्वपूर्ण NEET फॉर्मूले एक साथ लिखें।')" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">⚡ Electrostatics: सभी NEET फॉर्मूले</button>
-                <button onclick="quickAsk('Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।')" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px 14px; border-radius:12px; text-align:left; font-size:13px;">📝 Human Physiology: 5 प्रैक्टिस MCQ</button>
+                <div style="text-align:center; color:#64748b; font-size:13px; margin-bottom:6px;">✨ तुरंत शुरू करने के लिए टैप करें या नीचे सवाल लिखें:</div>
+                <button class="chip-light" onclick="quickAsk('Cell Cycle और Division की NCERT की सबसे महत्वपूर्ण छिपी हुई लाइनें बताएं।')">🧬 Cell Cycle: NCERT की छिपी हुई लाइनें</button>
+                <button class="chip-light" onclick="quickAsk('Electrostatics के सभी महत्वपूर्ण NEET फॉर्मूले एक साथ लिखें।')">⚡ Electrostatics: सभी NEET फॉर्मूले</button>
+                <button class="chip-light" onclick="quickAsk('Human Physiology से NEET लेवल के 5 कठिन MCQ और उनके सही उत्तर दें।')">📝 Human Physiology: 5 प्रैक्टिस MCQ</button>
             </div>
         </div>
 
-        <div id="imgPreviewBox" style="display:none; padding:8px 14px; background:#1e293b; border-top:1px solid #334155; align-items:center; justify-content:space-between;">
-            <span id="imgNameText" style="font-size:12px; color:#34d399;">🖼️ फोटो चुनी गई</span>
+        <div id="imgPreviewBox" style="display:none; padding:8px 14px; background:#f1f5f9; border-top:1px solid #cbd5e1; align-items:center; justify-content:space-between;">
+            <span id="imgNameText" style="font-size:12px; color:#047857; font-weight:600;">🖼️ फोटो चुनी गई</span>
             <button onclick="clearImage()" style="background:#ef4444; color:white; border:none; border-radius:6px; padding:3px 8px; font-size:11px;">हटाएं ✖</button>
         </div>
 
         <div class="input-bar">
             <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)">
-            <button class="send-btn" style="background:#1e293b; border:1px solid #334155; color:#34d399; display:flex; align-items:center; justify-content:center;" onclick="document.getElementById('imageInput').click()" title="कैमरा या गैलरी">
+            <button class="send-btn icon-btn-light" onclick="document.getElementById('imageInput').click()" title="कैमरा या गैलरी">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
             </button>
             
-            <button class="send-btn" id="micBtn" style="background:#1e293b; border:1px solid #334155; color:#34d399; display:flex; align-items:center; justify-content:center;" onclick="startVoiceInput()" title="बोलकर पूछें">
+            <button class="send-btn icon-btn-light" id="micBtn" onclick="startVoiceInput()" title="बोलकर पूछें">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
             </button>
             
@@ -181,7 +223,7 @@
 
     <div id="historyView" class="tab-view">
         <div class="card-list" id="historyList">
-            <p style="text-align:center; color:#94a3b8; font-size:13px;">लोड हो रहा है...</p>
+            <p style="text-align:center; color:#64748b; font-size:13px;">लोड हो रहा है...</p>
         </div>
     </div>
 </div>
